@@ -1,8 +1,8 @@
 {
-  "tag": "latest",
-  "previousTag": null,
-  "commit": "1d3b109d2f17a1d5d27c1a1cf159947b58b687be",
-  "capturedAt": "2026-12-10T23:03:49.151Z",
+  "tag": "pr-150",
+  "previousTag": "latest",
+  "commit": "34c7c6f06ec41207d6ef9396f5333ec74da4e869",
+  "capturedAt": "2026-12-10T23:27:11.236Z",
   "viewports": [
     {
       "id": "desktop",
@@ -31,8 +31,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "demo",
         "human-in-the-loop",
@@ -54,8 +56,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "human-in-the-loop",
         "custom-ui"
@@ -74,8 +78,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "custom-ui"
       ],
@@ -93,8 +99,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "custom-ui"
       ],
@@ -112,8 +120,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "genui",
         "custom-ui",
@@ -133,8 +143,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "genui",
         "custom-ui"
@@ -153,8 +165,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "genui"
       ],
@@ -172,8 +186,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "genui"
       ],
@@ -191,8 +207,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "streaming",
         "genui"
@@ -211,8 +229,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "tool-calls"
       ],
@@ -230,8 +250,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "basics"
       ],
@@ -249,8 +271,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "basics"
       ],
@@ -268,8 +292,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -287,8 +313,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -306,8 +334,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -325,8 +355,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -344,8 +376,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -363,8 +397,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
@@ -382,8 +418,10 @@
       "pageErrors": [],
       "failure": null,
       "status": "captured",
-      "reason": "captured",
-      "because": [],
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
       "tags": [
         "message-types"
       ],
