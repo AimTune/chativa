@@ -107,5 +107,71 @@
     "summary_other": "{{count}} operazioni",
     "failed": "Non riuscite: {{count}}",
     "ariaToggle": "Mostra o nascondi i dettagli delle chiamate agli strumenti"
+  },
+  "voice": {
+    "choicesSpoken": "Opzioni: {{choices}}.",
+    "dictation": {
+      "start": "Detta (voce in testo)",
+      "stop": "Interrompi dettatura",
+      "listening": "In ascolto… parla ora"
+    },
+    "message": {
+      "label": "Messaggio vocale, {{duration}}",
+      "play": "Riproduci messaggio vocale",
+      "pause": "Metti in pausa messaggio vocale",
+      "readAloud": "Leggi ad alta voce",
+      "stopReading": "Interrompi lettura",
+      "speed": "Velocità di riproduzione {{speed}}×"
+    },
+    "record": {
+      "start": "Registra un messaggio vocale",
+      "recording": "Registrazione…",
+      "elapsed": "{{time}} di {{max}}",
+      "send": "Invia messaggio vocale",
+      "cancel": "Elimina registrazione",
+      "holdHint": "Rilascia per inviare · scorri in alto per bloccare · scorri a sinistra per annullare",
+      "locked": "Registrazione bloccata"
+    },
+    "mode": {
+      "start": "Avvia modalità vocale",
+      "title": "Modalità vocale",
+      "end": "Esci dalla modalità vocale",
+      "mute": "Disattiva microfono",
+      "unmute": "Attiva microfono",
+      "listen": "Tocca per parlare",
+      "stopListening": "Smetti di ascoltare",
+      "interrupt": "Interrompi e parla",
+      "choices": "Scelte",
+      "yes": "Sì",
+      "no": "No",
+      "handoff": "Ti stiamo mettendo in contatto con una persona…",
+      "settings": "Impostazioni vocali",
+      "closeSettings": "Chiudi impostazioni",
+      "language": "Lingua",
+      "voice": "Voce",
+      "defaultVoice": "Voce predefinita",
+      "showHistory": "Mostra conversazione",
+      "hideHistory": "Nascondi conversazione",
+      "history": "Conversazione",
+      "historyEmpty": "Non è stato ancora detto nulla.",
+      "you": "Tu",
+      "assistant": "Assistente",
+      "holdToTalk": "Tieni premuto per parlare",
+      "progress": "Passo {{step}} di {{total}}"
+    },
+    "phase": {
+      "idle": "Tocca per parlare",
+      "listening": "In ascolto…",
+      "processing": "Sto pensando…",
+      "speaking": "Sto parlando…",
+      "muted": "Microfono spento"
+    },
+    "error": {
+      "notAllowed": "L’accesso al microfono è stato negato. Consentilo nelle impostazioni del browser.",
+      "unsupported": "Il tuo browser non supporta l’input vocale.",
+      "network": "Il servizio vocale non è raggiungibile. Controlla la connessione.",
+      "noSpeech": "Non ho sentito nulla. Tocca per riprovare.",
+      "generic": "Si è verificato un problema con la voce. Riprova."
+    }
   }
 }

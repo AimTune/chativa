@@ -3,6 +3,7 @@ import type {
   ChativaWebViewSettings,
   MekikConnectorSpecOptions,
 } from "./types";
+import { SPEECH_BRIDGE_SCRIPT } from "./speechBridgeScript";
 
 /**
  * Maps a built-in connector type to its CDN/global (IIFE) build — same
@@ -99,6 +100,46 @@ export interface BuildBootstrapHtmlOptions {
   cdnBaseUrl?: string;
   /** Pin an exact version for a package instead of `@latest` (e.g. `{ ui: "0.10.0" }`). */
   versions?: Partial<Record<"ui" | BuiltinConnectorType, string>>;
+  /**
+   * The host app is set up for microphone capture (permissions, Info.plist,
+   * WebView media props — see `<ChativaWebView voice>`). When `false`
+   * (default) the widget's microphone features are switched off in the theme
+   * — `voice.messages`, plus `voice.mode` / `voice.dictation` unless a native
+   * recognizer is bridged — so the page never opens the WebView's microphone
+   * (on iOS that crashes an app without `NSMicrophoneUsageDescription`).
+   * Read-aloud needs no microphone and is left alone.
+   */
+  voice?: boolean;
+  /**
+   * Install page-side speech providers that forward to React Native (see
+   * `ChativaSpeechBridge`). Each `true` slot replaces the WebView's Web
+   * Speech provider in `window.Chativa.SpeechRegistry`.
+   */
+  nativeSpeech?: { recognizer?: boolean; synthesizer?: boolean };
+}
+
+/**
+ * The theme the page applies: forced inline/no-fullscreen, and — when the host
+ * hasn't enabled voice — the microphone features turned off (theme switches
+ * can only turn a voice feature off, never force it on).
+ */
+function pageTheme(
+  theme: ChativaWebViewSettings["theme"],
+  voice: boolean,
+  nativeRecognizer: boolean,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(theme ?? {}), windowMode: "inline", allowFullscreen: false };
+  if (!voice) {
+    // Read structurally: `ThemeConfig.voice` is newer than some @chativa/core
+    // builds this package may be typechecked against.
+    const themeVoice = (theme as { voice?: Record<string, unknown> } | undefined)?.voice;
+    out.voice = {
+      ...(themeVoice ?? {}),
+      messages: false,
+      ...(nativeRecognizer ? {} : { mode: false, dictation: false }),
+    };
+  }
+  return out;
 }
 
 /**
@@ -120,7 +161,11 @@ export function buildBootstrapHtml({
   settings,
   cdnBaseUrl = DEFAULT_CDN_BASE_URL,
   versions = {},
+  voice = false,
+  nativeSpeech = {},
 }: BuildBootstrapHtmlOptions): string {
+  const speechOpts = { recognizer: !!nativeSpeech.recognizer, synthesizer: !!nativeSpeech.synthesizer };
+  const hasNativeSpeech = speechOpts.recognizer || speechOpts.synthesizer;
   const scriptUrl = (pkg: string, file: string, version?: string) =>
     `${cdnBaseUrl}/${pkg}@${version ?? "latest"}/dist/${file}`;
 
@@ -168,11 +213,12 @@ export function buildBootstrapHtml({
 
         window.chativaSettings = {
           connector: ${constructConnectorExpr},
-          theme: ${inlineJson({ ...(settings.theme ?? {}), windowMode: "inline", allowFullscreen: false })},
+          theme: ${inlineJson(pageTheme(settings.theme, voice, speechOpts.recognizer))},
           locale: ${inlineJson(settings.locale)},
           i18n: ${inlineJson(settings.i18n)}
         };
 
+${hasNativeSpeech ? SPEECH_BRIDGE_SCRIPT : ""}
         function bridgeEvents() {
           var C = window.Chativa;
           if (!C || !C.EventBus || !C.chatStore) {
@@ -181,7 +227,18 @@ export function buildBootstrapHtml({
           }
           var EventBus = C.EventBus;
           var chatStore = C.chatStore;
-
+          var speech = null;
+${
+  hasNativeSpeech
+    ? `
+          if (C.SpeechRegistry) {
+            speech = installSpeechBridge(C.SpeechRegistry, post, ${inlineJson(speechOpts)});
+          } else {
+            post({ type: "error", payload: { message: "native speech bridge requires an @chativa/ui build with voice support: SpeechRegistry missing from window.Chativa" } });
+          }
+`
+    : ""
+}
           EventBus.on("message_received", function (payload) { post({ type: "message_received", payload: payload }); });
           EventBus.on("message_sent", function (payload) { post({ type: "message_sent", payload: payload }); });
           EventBus.on("connector_status_changed", function (payload) { post({ type: "connector_status_changed", payload: payload }); });
@@ -225,6 +282,8 @@ export function buildBootstrapHtml({
               case "close_widget":
                 chatStore.getState().close();
                 break;
+              default:
+                if (speech) speech.handle(data);
             }
           }
           document.addEventListener("message", handleInbound);

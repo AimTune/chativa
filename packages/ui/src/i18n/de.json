@@ -105,5 +105,71 @@
     "summary_other": "{{count}} Vorgänge",
     "failed": "{{count}} fehlgeschlagen",
     "ariaToggle": "Details der Tool-Aufrufe ein- oder ausblenden"
+  },
+  "voice": {
+    "choicesSpoken": "Optionen: {{choices}}.",
+    "dictation": {
+      "start": "Diktieren (Sprache zu Text)",
+      "stop": "Diktat beenden",
+      "listening": "Hört zu… jetzt sprechen"
+    },
+    "message": {
+      "label": "Sprachnachricht, {{duration}}",
+      "play": "Sprachnachricht abspielen",
+      "pause": "Sprachnachricht pausieren",
+      "readAloud": "Vorlesen",
+      "stopReading": "Vorlesen beenden",
+      "speed": "Wiedergabegeschwindigkeit {{speed}}×"
+    },
+    "record": {
+      "start": "Sprachnachricht aufnehmen",
+      "recording": "Aufnahme läuft…",
+      "elapsed": "{{time}} von {{max}}",
+      "send": "Sprachnachricht senden",
+      "cancel": "Aufnahme verwerfen",
+      "holdHint": "Loslassen zum Senden · nach oben wischen zum Sperren · nach links wischen zum Abbrechen",
+      "locked": "Aufnahme gesperrt"
+    },
+    "mode": {
+      "start": "Sprachmodus starten",
+      "title": "Sprachmodus",
+      "end": "Sprachmodus beenden",
+      "mute": "Mikrofon stummschalten",
+      "unmute": "Mikrofon einschalten",
+      "listen": "Zum Sprechen tippen",
+      "stopListening": "Zuhören beenden",
+      "interrupt": "Unterbrechen und sprechen",
+      "choices": "Auswahl",
+      "yes": "Ja",
+      "no": "Nein",
+      "handoff": "Sie werden mit einer Person verbunden…",
+      "settings": "Spracheinstellungen",
+      "closeSettings": "Einstellungen schließen",
+      "language": "Sprache",
+      "voice": "Stimme",
+      "defaultVoice": "Standardstimme",
+      "showHistory": "Unterhaltung anzeigen",
+      "hideHistory": "Unterhaltung ausblenden",
+      "history": "Unterhaltung",
+      "historyEmpty": "Noch nichts gesagt.",
+      "you": "Sie",
+      "assistant": "Assistent",
+      "holdToTalk": "Zum Sprechen gedrückt halten",
+      "progress": "Schritt {{step}} von {{total}}"
+    },
+    "phase": {
+      "idle": "Zum Sprechen tippen",
+      "listening": "Hört zu…",
+      "processing": "Denkt nach…",
+      "speaking": "Spricht…",
+      "muted": "Mikrofon aus"
+    },
+    "error": {
+      "notAllowed": "Der Mikrofonzugriff wurde verweigert. Erlaube ihn in den Browsereinstellungen.",
+      "unsupported": "Dein Browser unterstützt keine Spracheingabe.",
+      "network": "Der Sprachdienst ist nicht erreichbar. Prüfe deine Verbindung.",
+      "noSpeech": "Ich habe nichts gehört. Tippe, um es erneut zu versuchen.",
+      "generic": "Bei der Sprachfunktion ist ein Fehler aufgetreten. Bitte versuche es erneut."
+    }
   }
 }

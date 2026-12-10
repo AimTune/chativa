@@ -103,5 +103,71 @@
     "summary_other": "{{count}} 个操作",
     "failed": "{{count}} 个失败",
     "ariaToggle": "展开/收起工具调用详情"
+  },
+  "voice": {
+    "choicesSpoken": "选项：{{choices}}。",
+    "dictation": {
+      "start": "语音输入(语音转文字)",
+      "stop": "停止语音输入",
+      "listening": "正在聆听…请说话"
+    },
+    "message": {
+      "label": "语音消息，{{duration}}",
+      "play": "播放语音消息",
+      "pause": "暂停语音消息",
+      "readAloud": "朗读",
+      "stopReading": "停止朗读",
+      "speed": "播放速度 {{speed}}×"
+    },
+    "record": {
+      "start": "录制语音消息",
+      "recording": "正在录音…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "发送语音消息",
+      "cancel": "放弃录音",
+      "holdHint": "松开发送 · 上滑锁定 · 左滑取消",
+      "locked": "录音已锁定"
+    },
+    "mode": {
+      "start": "开始语音模式",
+      "title": "语音模式",
+      "end": "结束语音模式",
+      "mute": "麦克风静音",
+      "unmute": "打开麦克风",
+      "listen": "点按说话",
+      "stopListening": "停止聆听",
+      "interrupt": "打断并说话",
+      "choices": "可选项",
+      "yes": "是",
+      "no": "否",
+      "handoff": "正在为您转接人工客服…",
+      "settings": "语音设置",
+      "closeSettings": "关闭设置",
+      "language": "语言",
+      "voice": "声音",
+      "defaultVoice": "默认声音",
+      "showHistory": "显示对话",
+      "hideHistory": "隐藏对话",
+      "history": "对话",
+      "historyEmpty": "还没有说任何内容。",
+      "you": "你",
+      "assistant": "助手",
+      "holdToTalk": "按住说话",
+      "progress": "第 {{step}} 步，共 {{total}} 步"
+    },
+    "phase": {
+      "idle": "点按说话",
+      "listening": "正在聆听…",
+      "processing": "正在思考…",
+      "speaking": "正在说话…",
+      "muted": "麦克风已关闭"
+    },
+    "error": {
+      "notAllowed": "麦克风权限被拒绝。请在浏览器设置中允许。",
+      "unsupported": "你的浏览器不支持语音输入。",
+      "network": "无法连接语音服务。请检查网络连接。",
+      "noSpeech": "我没有听到声音。点按重试。",
+      "generic": "语音出现问题。请重试。"
+    }
   }
 }

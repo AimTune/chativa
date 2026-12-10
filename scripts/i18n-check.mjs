@@ -39,8 +39,9 @@ export const CLDR_CATEGORIES = ["zero", "one", "two", "few", "many", "other"];
  */
 export const ALLOW_IDENTICAL = {
   "*": ["Chativa Chatbot", "Chat", "Emoji", "Online", "Offline", "OK"],
-  es: ["Error"],
-  fr: ["Assistant"],
+  es: ["Error", "No"],
+  fr: ["Assistant", "Conversation"],
+  it: ["No"],
   nl: ["Parameters"],
 };
 

@@ -103,5 +103,71 @@
     "summary_other": "{{count}} thao tác",
     "failed": "{{count}} thất bại",
     "ariaToggle": "Hiện hoặc ẩn chi tiết lệnh gọi công cụ"
+  },
+  "voice": {
+    "choicesSpoken": "Các lựa chọn: {{choices}}.",
+    "dictation": {
+      "start": "Đọc chính tả (giọng nói thành văn bản)",
+      "stop": "Dừng đọc chính tả",
+      "listening": "Đang nghe… hãy nói"
+    },
+    "message": {
+      "label": "Tin nhắn thoại, {{duration}}",
+      "play": "Phát tin nhắn thoại",
+      "pause": "Tạm dừng tin nhắn thoại",
+      "readAloud": "Đọc to",
+      "stopReading": "Dừng đọc",
+      "speed": "Tốc độ phát {{speed}}×"
+    },
+    "record": {
+      "start": "Ghi âm tin nhắn thoại",
+      "recording": "Đang ghi âm…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "Gửi tin nhắn thoại",
+      "cancel": "Hủy bản ghi",
+      "holdHint": "Thả để gửi · vuốt lên để khóa · vuốt sang trái để hủy",
+      "locked": "Đã khóa ghi âm"
+    },
+    "mode": {
+      "start": "Bắt đầu chế độ giọng nói",
+      "title": "Chế độ giọng nói",
+      "end": "Kết thúc chế độ giọng nói",
+      "mute": "Tắt tiếng micrô",
+      "unmute": "Bật micrô",
+      "listen": "Chạm để nói",
+      "stopListening": "Dừng nghe",
+      "interrupt": "Ngắt lời và nói",
+      "choices": "Danh sách lựa chọn",
+      "yes": "Có",
+      "no": "Không",
+      "handoff": "Đang kết nối bạn với nhân viên…",
+      "settings": "Cài đặt giọng nói",
+      "closeSettings": "Đóng cài đặt",
+      "language": "Ngôn ngữ",
+      "voice": "Giọng",
+      "defaultVoice": "Giọng mặc định",
+      "showHistory": "Hiện cuộc trò chuyện",
+      "hideHistory": "Ẩn cuộc trò chuyện",
+      "history": "Cuộc trò chuyện",
+      "historyEmpty": "Chưa có gì được nói.",
+      "you": "Bạn",
+      "assistant": "Trợ lý",
+      "holdToTalk": "Nhấn giữ để nói",
+      "progress": "Bước {{step}}/{{total}}"
+    },
+    "phase": {
+      "idle": "Chạm để nói",
+      "listening": "Đang nghe…",
+      "processing": "Đang suy nghĩ…",
+      "speaking": "Đang nói…",
+      "muted": "Micrô đã tắt"
+    },
+    "error": {
+      "notAllowed": "Quyền truy cập micrô bị từ chối. Hãy cho phép trong cài đặt trình duyệt.",
+      "unsupported": "Trình duyệt của bạn không hỗ trợ nhập bằng giọng nói.",
+      "network": "Không thể kết nối dịch vụ giọng nói. Hãy kiểm tra kết nối.",
+      "noSpeech": "Tôi không nghe thấy gì. Chạm để thử lại.",
+      "generic": "Đã xảy ra lỗi với giọng nói. Vui lòng thử lại."
+    }
   }
 }

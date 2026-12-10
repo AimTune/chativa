@@ -105,5 +105,71 @@
     "summary_other": "{{count}} bewerkingen",
     "failed": "{{count}} mislukt",
     "ariaToggle": "Details van toolaanroepen tonen of verbergen"
+  },
+  "voice": {
+    "choicesSpoken": "Opties: {{choices}}.",
+    "dictation": {
+      "start": "Dicteren (spraak naar tekst)",
+      "stop": "Dicteren stoppen",
+      "listening": "Luistert… spreek nu"
+    },
+    "message": {
+      "label": "Spraakbericht, {{duration}}",
+      "play": "Spraakbericht afspelen",
+      "pause": "Spraakbericht pauzeren",
+      "readAloud": "Voorlezen",
+      "stopReading": "Voorlezen stoppen",
+      "speed": "Afspeelsnelheid {{speed}}×"
+    },
+    "record": {
+      "start": "Spraakbericht opnemen",
+      "recording": "Opnemen…",
+      "elapsed": "{{time}} van {{max}}",
+      "send": "Spraakbericht versturen",
+      "cancel": "Opname verwijderen",
+      "holdHint": "Loslaten om te verzenden · omhoog vegen om te vergrendelen · naar links vegen om te annuleren",
+      "locked": "Opname vergrendeld"
+    },
+    "mode": {
+      "start": "Spraakmodus starten",
+      "title": "Spraakmodus",
+      "end": "Spraakmodus beëindigen",
+      "mute": "Microfoon dempen",
+      "unmute": "Microfoon aanzetten",
+      "listen": "Tik om te praten",
+      "stopListening": "Stoppen met luisteren",
+      "interrupt": "Onderbreken en praten",
+      "choices": "Keuzes",
+      "yes": "Ja",
+      "no": "Nee",
+      "handoff": "We verbinden je met een medewerker…",
+      "settings": "Spraakinstellingen",
+      "closeSettings": "Instellingen sluiten",
+      "language": "Taal",
+      "voice": "Stem",
+      "defaultVoice": "Standaardstem",
+      "showHistory": "Gesprek tonen",
+      "hideHistory": "Gesprek verbergen",
+      "history": "Gesprek",
+      "historyEmpty": "Er is nog niets gezegd.",
+      "you": "Jij",
+      "assistant": "Assistent",
+      "holdToTalk": "Ingedrukt houden om te praten",
+      "progress": "Stap {{step}} van {{total}}"
+    },
+    "phase": {
+      "idle": "Tik om te praten",
+      "listening": "Luistert…",
+      "processing": "Denkt na…",
+      "speaking": "Spreekt…",
+      "muted": "Microfoon uit"
+    },
+    "error": {
+      "notAllowed": "Toegang tot de microfoon is geweigerd. Sta het toe in je browserinstellingen.",
+      "unsupported": "Je browser ondersteunt geen spraakinvoer.",
+      "network": "De spraakdienst is niet bereikbaar. Controleer je verbinding.",
+      "noSpeech": "Ik heb niets gehoord. Tik om het opnieuw te proberen.",
+      "generic": "Er ging iets mis met spraak. Probeer het opnieuw."
+    }
   }
 }

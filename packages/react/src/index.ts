@@ -13,6 +13,8 @@ export { GenUIMessage } from "./GenUIMessage";
 export type { GenUIMessageProps } from "./GenUIMessage";
 
 export { useChativaEvent } from "./hooks/useChativaEvent";
+export { useChativaVoice } from "./hooks/useChativaVoice";
+export type { UseChativaVoiceReturn, ChativaVoiceActions } from "./hooks/useChativaVoice";
 
 // ── Re-exported `@chativa/core` types for consumer apps ──────────────────────
 // (`@chativa/core` is a required peer dependency, so this adds no extra install.)
@@ -39,4 +41,13 @@ export type {
   ConnectorStatus,
   EventBusEventName,
   EventBusPayloadMap,
+  VoiceConfig,
+  VoiceCharacterConfig,
+  VoiceModeState,
+  VoicePhase,
+  VoiceChoice,
+  VoiceCharacter,
+  VoiceCard,
+  VoiceProgress,
+  VoiceBannerTone,
 } from "@chativa/core";

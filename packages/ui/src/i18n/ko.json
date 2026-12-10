@@ -103,5 +103,71 @@
     "summary_other": "작업 {{count}}개",
     "failed": "{{count}}개 실패",
     "ariaToggle": "도구 호출 세부 정보 표시/숨기기"
+  },
+  "voice": {
+    "choicesSpoken": "선택지: {{choices}}.",
+    "dictation": {
+      "start": "받아쓰기(음성을 텍스트로)",
+      "stop": "받아쓰기 중지",
+      "listening": "듣는 중… 지금 말하세요"
+    },
+    "message": {
+      "label": "음성 메시지, {{duration}}",
+      "play": "음성 메시지 재생",
+      "pause": "음성 메시지 일시 정지",
+      "readAloud": "소리 내어 읽기",
+      "stopReading": "읽기 중지",
+      "speed": "재생 속도 {{speed}}×"
+    },
+    "record": {
+      "start": "음성 메시지 녹음",
+      "recording": "녹음 중…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "음성 메시지 보내기",
+      "cancel": "녹음 삭제",
+      "holdHint": "놓으면 전송 · 위로 밀어 잠금 · 왼쪽으로 밀어 취소",
+      "locked": "녹음 잠김"
+    },
+    "mode": {
+      "start": "음성 모드 시작",
+      "title": "음성 모드",
+      "end": "음성 모드 종료",
+      "mute": "마이크 음소거",
+      "unmute": "마이크 켜기",
+      "listen": "탭하여 말하기",
+      "stopListening": "듣기 중지",
+      "interrupt": "끼어들어 말하기",
+      "choices": "선택 항목",
+      "yes": "예",
+      "no": "아니요",
+      "handoff": "상담원에게 연결하는 중…",
+      "settings": "음성 설정",
+      "closeSettings": "설정 닫기",
+      "language": "언어",
+      "voice": "음성",
+      "defaultVoice": "기본 음성",
+      "showHistory": "대화 보기",
+      "hideHistory": "대화 숨기기",
+      "history": "대화",
+      "historyEmpty": "아직 아무 말도 없습니다.",
+      "you": "나",
+      "assistant": "어시스턴트",
+      "holdToTalk": "길게 눌러 말하기",
+      "progress": "{{total}}단계 중 {{step}}단계"
+    },
+    "phase": {
+      "idle": "탭하여 말하기",
+      "listening": "듣는 중…",
+      "processing": "생각하는 중…",
+      "speaking": "말하는 중…",
+      "muted": "마이크 꺼짐"
+    },
+    "error": {
+      "notAllowed": "마이크 접근이 거부되었습니다. 브라우저 설정에서 허용하세요.",
+      "unsupported": "브라우저가 음성 입력을 지원하지 않습니다.",
+      "network": "음성 서비스에 연결할 수 없습니다. 연결을 확인하세요.",
+      "noSpeech": "아무것도 들리지 않았어요. 탭하여 다시 시도하세요.",
+      "generic": "음성 처리 중 문제가 발생했습니다. 다시 시도하세요."
+    }
   }
 }

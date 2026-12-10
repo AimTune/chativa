@@ -9,6 +9,34 @@ export type { GenUIComponentCache, GenUIComponentCacheOptions, GenUIComponentCac
 export { createOutgoingMessage } from "./entities/Message";
 export type { Conversation, ConversationStatus } from "./entities/Conversation";
 export type {
+  AudioMessageData,
+  VoiceChoice,
+  VoiceCharacter,
+  VoicePhase,
+  VoiceModeState,
+  ClientToolDefinition,
+  VoiceSession,
+  VoiceCard,
+  VoiceCardField,
+  VoiceComponent,
+  VoiceProgress,
+  VoiceBanner,
+  VoiceBannerTone,
+  VoiceListenMode,
+} from "./entities/Voice";
+export type {
+  ISpeechRecognizer,
+  ISpeechSynthesizer,
+  SpeechVoice,
+  IAudioRecorder,
+  RecordedAudio,
+  SpeechError,
+  SpeechErrorReason,
+  SpeechRecognitionResult,
+  SpeechRecognizeOptions,
+  SpeechSynthesizeOptions,
+} from "./ports/ISpeech";
+export type {
   IConnector,
   MessageHandler,
   ConnectHandler,
@@ -49,6 +77,8 @@ export type {
   MessageActionsConfig,
   IconName,
   IconsConfig,
+  VoiceConfig,
+  VoiceCharacterConfig,
 } from "./value-objects/Theme";
 export { DEFAULT_THEME, mergeTheme, themeToCSS } from "./value-objects/Theme";
 export { ThemeBuilder } from "./value-objects/ThemeBuilder";

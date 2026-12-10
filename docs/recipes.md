@@ -50,6 +50,8 @@ export function Chat() {
 
 `<ChativaProvider>` registers the connector (an `IConnector` instance is registered for you; a string must name one already registered) and activates it before any widget mounts. It also accepts `extensions`, `theme`, `locale` and `i18n`. `<ChatIva>` exposes `onMessage`, `onMessageSent`, `onConnect`, `onDisconnect`, `onSurveySubmit`, `onWidgetOpen` and `onWidgetClose`; for any other [EventBus event](./events.md), use the `useChativaEvent(event, handler)` hook.
 
+For [voice](./voice.md), `<ChativaProvider>` takes a `voice` prop (shorthand for `theme.voice`; hoist it like `theme`), `<ChatIva>` has `onVoiceModeStart`, `onVoiceModeEnd`, `onVoiceMessageSent`, `onVoiceTranscript`, `onVoiceChoiceSelect`, `onVoiceToolInvoke`, `onVoiceError`, `onVoiceHandoff`, `onReadAloudStart` and `onReadAloudEnd`, and the `useChativaVoice()` hook returns the voice-mode state with its actions. See [Voice → Framework wrappers](./voice.md#framework-wrappers).
+
 ### Without the wrapper
 
 If you'd rather use the raw custom elements, register the connector in a `useEffect` and point `chatStore` at it:

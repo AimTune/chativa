@@ -13,5 +13,10 @@
       "@chativa/connector-mekik": ["../connector-mekik/src/index.ts"]
     }
   },
-  "include": ["src/bridge/__tests__/mekikSpecCompat.test.ts", "src/bridge/types.ts"]
+  "include": [
+    "src/bridge/__tests__/mekikSpecCompat.test.ts",
+    "src/bridge/types.ts",
+    "src/speech/__tests__/speechTypesCompat.test.ts",
+    "src/speech/types.ts"
+  ]
 }

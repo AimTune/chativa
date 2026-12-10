@@ -62,6 +62,7 @@ Registers a shared connector and extensions, and applies theme / locale / i18n o
 | `connector` | `string \| IConnector` | Connector name, or an instance to auto-register and activate. |
 | `extensions` | `IExtension[]` | Installed once (skipped if already installed). |
 | `theme` | `DeepPartial<ThemeConfig>` | Deep-merged over the default theme. Reactive, including deep mutations of a `$state` object. |
+| `voice` | `VoiceConfig` | [Voice](./voice.md) settings, shorthand for `theme.voice`. Applied after `theme`, so it wins when both set a field. Reactive. |
 | `locale` | `string` | Initial language (e.g. `"tr"`), skipping browser detection. |
 | `i18n` | `Record<string, unknown>` | Flat translation overrides applied to every registered language. |
 | `children` | `Snippet` | Content. |
@@ -91,6 +92,16 @@ Callback props (Svelte 5 style — plain function props, not `on:` directives). 
 | `onsurveysubmit` | `SurveyPayload` | `survey_submitted` |
 | `onwidgetopen` | — | `widget_opened` |
 | `onwidgetclose` | — | `widget_closed` |
+| `onvoicemodestart` | `{ lang }` | `voice_mode_started` |
+| `onvoicemodeend` | `{ reason }` | `voice_mode_ended` |
+| `onvoicemessagesent` | `{ messageId, durationMs, mimeType }` | `voice_message_sent` |
+| `onvoicetranscript` | `{ text }` | `voice_transcript` |
+| `onvoicechoiceselect` | `{ label, value }` | `voice_choice_selected` |
+| `onvoicetoolinvoke` | `{ name, args }` | `voice_tool_invoked` |
+| `onvoiceerror` | `{ reason, source? }` | `voice_error` |
+| `onvoicehandoff` | `{ reason? }` | `voice_handoff` |
+| `onreadaloudstart` | `{ messageId }` | `voice_read_aloud_started` |
+| `onreadaloudend` | `{ messageId }` | `voice_read_aloud_ended` |
 
 The latest handler is always the one called — passing a new inline arrow function on every render never re-subscribes.
 
@@ -125,6 +136,8 @@ Wraps `<genui-message>` to render one streaming Generative UI message outside th
 | `chatState` | `Readable<ChatStoreState>` | the whole `chatStore` state (`isOpened`, `connectorStatus`, `isTyping`, `unreadCount`, `theme`, …) |
 | `messageState` | `Readable<MessageStoreState>` | the whole `messageStore` state |
 | `messages` | `Readable<StoredMessage[]>` | `messageStore`'s `messages` |
+| `chativaVoice` | `Readable<VoiceModeState>` with the voice actions | `voiceStore`; see [Voice](#voice) |
+| `readAloudMessageId` | `Readable<string \| null>` | the message being [read aloud](./voice.md#read-aloud) |
 | `toReadable(store, select?)` | `Readable<T>` | any zustand vanilla store, e.g. `conversationStore` |
 
 The stores are read-only views — call actions on the core stores themselves (`chatStore.getState().open()`). Each store only subscribes to zustand while something subscribes to it, and only notifies when the selected value changes:
@@ -151,6 +164,32 @@ On the server the stores yield the default state once and never subscribe.
 ```
 
 It is a no-op on the server.
+
+## Voice
+
+Pass [voice settings](./voice.md) to `<ChativaProvider voice={…}>`, listen with the `onvoice…` / `onreadaloud…` callback props on `<ChatIva>` (see the table above), and drive voice mode through the `chativaVoice` store. Read the state as `$chativaVoice` (`active`, `phase`, `transcript`, `caption`, `choices`, `character`, `card`, …) and call the actions on the store itself: `start()`, `end()`, `speak()`, `showChoices()`, `showCard()`, `setLanguage()`, `stopReadAloud()` and the rest of the [`context.voice`](./voice.md#from-a-connector-contextvoice) facade.
+
+```svelte
+<script lang="ts">
+  import { ChativaProvider, ChatIva, chativaVoice, readAloudMessageId } from "@chativa/svelte";
+</script>
+
+<ChativaProvider connector={dummy} voice={{ readAloud: true, listenMode: "push" }}>
+  <ChatIva onvoicetranscript={({ text }) => console.log("said:", text)} />
+</ChativaProvider>
+
+{#if $chativaVoice.active}
+  <button onclick={() => chativaVoice.end()}>Stop ({$chativaVoice.phase})</button>
+{:else}
+  <button onclick={() => chativaVoice.start()}>Talk</button>
+{/if}
+
+{#if $readAloudMessageId}
+  <button onclick={() => chativaVoice.stopReadAloud()}>Stop reading</button>
+{/if}
+```
+
+`start()` resolves `false` when no widget is mounted or speech recognition is unavailable. On the server, `chativaVoice` yields the initial, inactive state.
 
 ## SvelteKit and SSR
 
@@ -188,7 +227,7 @@ Svelte 5 components that still use the legacy syntax (no runes) can attach Svelt
 <ChatIva connector={dummy} on:message={(e) => console.log(e.detail)} />
 ```
 
-Available: `message`, `messagesent`, `connect`, `disconnect`, `surveysubmit`, `widgetopen`, `widgetclose`. Prefer the callback props in new code — `on:` on components is deprecated in Svelte 5.
+Available: `message`, `messagesent`, `connect`, `disconnect`, `surveysubmit`, `widgetopen`, `widgetclose`, and the voice events `voicemodestart`, `voicemodeend`, `voicemessagesent`, `voicetranscript`, `voicechoiceselect`, `voicetoolinvoke`, `voiceerror`, `voicehandoff`, `readaloudstart`, `readaloudend`. Prefer the callback props in new code — `on:` on components is deprecated in Svelte 5.
 
 ## Types
 

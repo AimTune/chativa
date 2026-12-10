@@ -11,6 +11,8 @@ export { ChatBotButton } from "./ChatBotButton";
 export { GenUIMessage } from "./GenUIMessage";
 
 export { useChativaEvent } from "./composables/useChativaEvent";
+export { useChativaVoice } from "./composables/useChativaVoice";
+export type { UseChativaVoiceReturn, ChativaVoiceActions } from "./composables/useChativaVoice";
 
 // ── Re-exported `@chativa/core` types for consumer apps ──────────────────────
 // (`@chativa/core` is a required peer dependency, so this adds no extra install.)
@@ -37,4 +39,13 @@ export type {
   ConnectorStatus,
   EventBusEventName,
   EventBusPayloadMap,
+  VoiceConfig,
+  VoiceCharacterConfig,
+  VoiceModeState,
+  VoicePhase,
+  VoiceChoice,
+  VoiceCharacter,
+  VoiceCard,
+  VoiceProgress,
+  VoiceBannerTone,
 } from "@chativa/core";

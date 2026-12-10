@@ -4,13 +4,20 @@ import {
   EventBus,
   ExtensionRegistry,
   chatStore,
+  createChativaContext,
   i18next,
+  readAloudStore,
+  stopReadAloud,
+  voiceStore,
+  type ChativaContext,
   type DeepPartial,
   type EventBusEventName,
   type EventBusPayloadMap,
   type IConnector,
   type IExtension,
   type ThemeConfig,
+  type VoiceConfig,
+  type VoiceModeState,
 } from "@chativa/core";
 import { resolveConnectorName } from "./internal/resolve-connector";
 
@@ -26,11 +33,30 @@ export interface ChativaConfig {
   extensions?: IExtension[];
   /** Theme overrides, deep-merged over the default theme. */
   theme?: DeepPartial<ThemeConfig>;
+  /**
+   * Voice settings (microphone button, voice mode, read-aloud, speech
+   * language, …) — shorthand for `theme.voice`, merged over it.
+   */
+  voice?: VoiceConfig;
   /** Initial locale override (e.g. `"tr"`, `"en"`), skipping browser detection. */
   locale?: string;
   /** Flat i18n translation overrides, applied to every registered language. */
   i18n?: Record<string, unknown>;
 }
+
+/**
+ * Voice-mode actions — the `ChativaContext.voice` facade from `@chativa/core`
+ * (minus its state getters: use {@link ChativaService.voiceState} /
+ * {@link ChativaService.onVoiceStateChange}), plus `stopReadAloud()`. They act
+ * on the widget that is currently mounted; the screen-changing calls
+ * (`speak`, `showChoices`, `setCharacter`, …) are no-ops while voice mode is
+ * closed, and `start()` resolves `false` when no widget is mounted or speech
+ * recognition is unavailable.
+ */
+export type ChativaVoiceActions = Omit<ChativaContext["voice"], "getState" | "isActive"> & {
+  /** Stop the message currently being read aloud (no-op when none is). */
+  stopReadAloud(): void;
+};
 
 /**
  * Runtime access to Chativa's registries and stores from Angular code:
@@ -47,12 +73,14 @@ export class ChativaService implements OnDestroy {
   private readonly cleanups = new Set<() => void>();
   private translationsCleanup: (() => void) | null = null;
   private localeCleanup: (() => void) | null = null;
+  private voiceActions: ChativaVoiceActions | null = null;
 
   /** Apply a whole {@link ChativaConfig} at once. */
   configure(config: ChativaConfig): void {
     if (config.connector !== undefined) this.useConnector(config.connector);
     config.extensions?.forEach((extension) => this.installExtension(extension));
     if (config.theme) this.setTheme(config.theme);
+    if (config.voice) this.setVoiceConfig(config.voice);
     if (config.locale) this.setLocale(config.locale);
     if (config.i18n) this.setTranslations(config.i18n);
   }
@@ -168,6 +196,52 @@ export class ChativaService implements OnDestroy {
 
   toggle(): void {
     chatStore.getState().toggle();
+  }
+
+  // ── Voice ──────────────────────────────────────────────────────────────────
+
+  /** Deep-merge voice settings over `theme.voice`. */
+  setVoiceConfig(voice: VoiceConfig): void {
+    chatStore.getState().setTheme({ voice });
+  }
+
+  /**
+   * Drive voice mode from Angular code: `voice.start()`, `voice.end()`,
+   * `voice.speak(text)`, `voice.showChoices(…)`, `voice.setCharacter(…)`,
+   * `voice.setLanguage(lang)`, `voice.stopReadAloud()`, …
+   */
+  get voice(): ChativaVoiceActions {
+    if (!this.voiceActions) {
+      const { getState, isActive, ...facade } = createChativaContext().voice;
+      this.voiceActions = { ...facade, stopReadAloud };
+    }
+    return this.voiceActions;
+  }
+
+  /** Current voice-mode state (active, phase, transcript, caption, choices, …). */
+  get voiceState(): VoiceModeState {
+    return voiceStore.getState();
+  }
+
+  /** Id of the chat message being read aloud, or `null`. */
+  get readAloudMessageId(): string | null {
+    return readAloudStore.getState().messageId;
+  }
+
+  /**
+   * Call `handler` with the voice-mode state on every change. Returns an
+   * unsubscribe function; the subscription is also removed when the injector
+   * is destroyed. Like {@link on}, the handler runs outside Angular's change
+   * detection bookkeeping — set a signal or call `markForCheck()`.
+   */
+  onVoiceStateChange(handler: (state: VoiceModeState) => void): () => void {
+    const unsubscribe = voiceStore.subscribe((state) => handler(state));
+    const off = () => {
+      unsubscribe();
+      this.cleanups.delete(off);
+    };
+    this.cleanups.add(off);
+    return off;
   }
 
   // ── Events ─────────────────────────────────────────────────────────────────

@@ -112,6 +112,26 @@ export class ChatIvaComponent
   @Output() readonly widgetOpen = new EventEmitter<void>();
   /** The chat panel closed. */
   @Output() readonly widgetClose = new EventEmitter<void>();
+  /** Voice mode opened (`voice_mode_started`). */
+  @Output() readonly voiceModeStart = new EventEmitter<EventBusPayloadMap["voice_mode_started"]>();
+  /** Voice mode closed — by the user, a backend tool, an error or teardown (`voice_mode_ended`). */
+  @Output() readonly voiceModeEnd = new EventEmitter<EventBusPayloadMap["voice_mode_ended"]>();
+  /** The user recorded and sent a voice message (`voice_message_sent`). */
+  @Output() readonly voiceMessageSent = new EventEmitter<EventBusPayloadMap["voice_message_sent"]>();
+  /** The user finished an utterance in voice mode — the final transcript (`voice_transcript`). */
+  @Output() readonly voiceTranscript = new EventEmitter<EventBusPayloadMap["voice_transcript"]>();
+  /** The user picked a voice-mode choice, by voice or by tap (`voice_choice_selected`). */
+  @Output() readonly voiceChoiceSelect = new EventEmitter<EventBusPayloadMap["voice_choice_selected"]>();
+  /** The backend invoked a voice-mode tool (`voice_tool_invoked`). */
+  @Output() readonly voiceToolInvoke = new EventEmitter<EventBusPayloadMap["voice_tool_invoked"]>();
+  /** Recording, recognition or speech failed (`voice_error`). */
+  @Output() readonly voiceError = new EventEmitter<EventBusPayloadMap["voice_error"]>();
+  /** The backend handed the voice conversation to a person (`voice_handoff`). */
+  @Output() readonly voiceHandoff = new EventEmitter<EventBusPayloadMap["voice_handoff"]>();
+  /** A chat message started being read aloud (`voice_read_aloud_started`). */
+  @Output() readonly readAloudStart = new EventEmitter<EventBusPayloadMap["voice_read_aloud_started"]>();
+  /** Reading a chat message aloud finished or was stopped (`voice_read_aloud_ended`). */
+  @Output() readonly readAloudEnd = new EventEmitter<EventBusPayloadMap["voice_read_aloud_ended"]>();
   /**
    * `<chat-iva>` dispatched `chativa-reset` — it is about to rebuild its
    * engine after a survey. Swap the registered connector here to start the
@@ -130,6 +150,16 @@ export class ChatIvaComponent
     this.subscribe("survey_submitted", (p) => this.emit(this.surveySubmit, p));
     this.subscribe("widget_opened", () => this.emit(this.widgetOpen, undefined));
     this.subscribe("widget_closed", () => this.emit(this.widgetClose, undefined));
+    this.subscribe("voice_mode_started", (p) => this.emit(this.voiceModeStart, p));
+    this.subscribe("voice_mode_ended", (p) => this.emit(this.voiceModeEnd, p));
+    this.subscribe("voice_message_sent", (p) => this.emit(this.voiceMessageSent, p));
+    this.subscribe("voice_transcript", (p) => this.emit(this.voiceTranscript, p));
+    this.subscribe("voice_choice_selected", (p) => this.emit(this.voiceChoiceSelect, p));
+    this.subscribe("voice_tool_invoked", (p) => this.emit(this.voiceToolInvoke, p));
+    this.subscribe("voice_error", (p) => this.emit(this.voiceError, p));
+    this.subscribe("voice_handoff", (p) => this.emit(this.voiceHandoff, p));
+    this.subscribe("voice_read_aloud_started", (p) => this.emit(this.readAloudStart, p));
+    this.subscribe("voice_read_aloud_ended", (p) => this.emit(this.readAloudEnd, p));
     this.subscribe("connector_status_changed", (payload) => {
       if (payload.status === "connected") this.emit(this.connect, undefined);
       else if (payload.status === "disconnected" || payload.status === "error") {

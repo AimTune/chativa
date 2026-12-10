@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 describe("DummyConnector — message actions", () => {
-  it("announces no restrictions by default, or the configured capabilities", () => {
+  it("announces dictation (opt-in) and no restrictions by default, or the configured capabilities", () => {
     const seen: ConnectorCapabilities[] = [];
     new DummyConnector().onCapabilities((c) => seen.push(c));
     new DummyConnector({ capabilities: { regenerate: false } }).onCapabilities((c) => seen.push(c));
-    expect(seen).toEqual([{}, { regenerate: false }]);
+    expect(seen).toEqual([{ dictation: true }, { dictation: true, regenerate: false }]);
   });
 
   it("setCapabilities re-announces at runtime", () => {
@@ -29,7 +29,7 @@ describe("DummyConnector — message actions", () => {
     const seen: ConnectorCapabilities[] = [];
     connector.onCapabilities((c) => seen.push(c));
     connector.setCapabilities({ editMessage: false });
-    expect(seen.at(-1)).toEqual({ editMessage: false });
+    expect(seen.at(-1)).toEqual({ dictation: true, editMessage: false });
   });
 
   it("regenerate replays the last user message with a marked echo", async () => {

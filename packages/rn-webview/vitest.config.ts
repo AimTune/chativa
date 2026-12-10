@@ -15,6 +15,9 @@ export default defineConfig({
         find: "@chativa/connector-mekik",
         replacement: path.resolve(__dirname, "../connector-mekik/src/index.ts"),
       },
+      // The real react-native entry is Flow source vitest can't parse — not
+      // even under vi.mock — so tests resolve it to a small stub instead.
+      { find: /^react-native$/, replacement: path.resolve(__dirname, "src/__tests__/stubs/react-native.ts") },
     ],
   },
   test: {

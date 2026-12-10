@@ -8,6 +8,7 @@ import type {
   OutgoingMessage,
   SurveyPayload,
   ConnectorStatus,
+  EventBusPayloadMap,
 } from "@chativa/core";
 import { loadChativaUi } from "./internal/loadChativaUi";
 import { createLazyElementComponent } from "./internal/createLazyElementComponent";
@@ -39,6 +40,26 @@ export interface ChatIvaProps {
   onWidgetOpen?: () => void;
   /** The chat panel closed. */
   onWidgetClose?: () => void;
+  /** Voice mode opened (`voice_mode_started`). */
+  onVoiceModeStart?: (payload: EventBusPayloadMap["voice_mode_started"]) => void;
+  /** Voice mode closed — by the user, a backend tool, an error or teardown (`voice_mode_ended`). */
+  onVoiceModeEnd?: (payload: EventBusPayloadMap["voice_mode_ended"]) => void;
+  /** The user recorded and sent a voice message (`voice_message_sent`). */
+  onVoiceMessageSent?: (payload: EventBusPayloadMap["voice_message_sent"]) => void;
+  /** The user finished an utterance in voice mode — the final transcript (`voice_transcript`). */
+  onVoiceTranscript?: (payload: EventBusPayloadMap["voice_transcript"]) => void;
+  /** The user picked a voice-mode choice, by voice or by tap (`voice_choice_selected`). */
+  onVoiceChoiceSelect?: (payload: EventBusPayloadMap["voice_choice_selected"]) => void;
+  /** The backend invoked a voice-mode tool (`voice_tool_invoked`). */
+  onVoiceToolInvoke?: (payload: EventBusPayloadMap["voice_tool_invoked"]) => void;
+  /** Recording, recognition or speech failed (`voice_error`). */
+  onVoiceError?: (payload: EventBusPayloadMap["voice_error"]) => void;
+  /** The backend handed the voice conversation to a person (`voice_handoff`). */
+  onVoiceHandoff?: (payload: EventBusPayloadMap["voice_handoff"]) => void;
+  /** A chat message started being read aloud (`voice_read_aloud_started`). */
+  onReadAloudStart?: (payload: EventBusPayloadMap["voice_read_aloud_started"]) => void;
+  /** Reading a chat message aloud finished or was stopped (`voice_read_aloud_ended`). */
+  onReadAloudEnd?: (payload: EventBusPayloadMap["voice_read_aloud_ended"]) => void;
 }
 
 interface ChatIvaElementProps {
@@ -97,6 +118,16 @@ export const ChatIva = React.forwardRef<HTMLElement, ChatIvaProps>(function Chat
     onSurveySubmit,
     onWidgetOpen,
     onWidgetClose,
+    onVoiceModeStart,
+    onVoiceModeEnd,
+    onVoiceMessageSent,
+    onVoiceTranscript,
+    onVoiceChoiceSelect,
+    onVoiceToolInvoke,
+    onVoiceError,
+    onVoiceHandoff,
+    onReadAloudStart,
+    onReadAloudEnd,
     ...rest
   },
   ref,
@@ -135,6 +166,16 @@ export const ChatIva = React.forwardRef<HTMLElement, ChatIvaProps>(function Chat
   useChativaEvent("survey_submitted", onSurveySubmit);
   useChativaEvent("widget_opened", onWidgetOpen);
   useChativaEvent("widget_closed", onWidgetClose);
+  useChativaEvent("voice_mode_started", onVoiceModeStart);
+  useChativaEvent("voice_mode_ended", onVoiceModeEnd);
+  useChativaEvent("voice_message_sent", onVoiceMessageSent);
+  useChativaEvent("voice_transcript", onVoiceTranscript);
+  useChativaEvent("voice_choice_selected", onVoiceChoiceSelect);
+  useChativaEvent("voice_tool_invoked", onVoiceToolInvoke);
+  useChativaEvent("voice_error", onVoiceError);
+  useChativaEvent("voice_handoff", onVoiceHandoff);
+  useChativaEvent("voice_read_aloud_started", onReadAloudStart);
+  useChativaEvent("voice_read_aloud_ended", onReadAloudEnd);
   useChativaEvent("connector_status_changed", (payload) => {
     if (payload.status === "connected") onConnect?.();
     else if (payload.status === "disconnected" || payload.status === "error") onDisconnect?.(payload);

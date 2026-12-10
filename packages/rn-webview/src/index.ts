@@ -9,6 +9,20 @@ export type { BuildBootstrapHtmlOptions } from "./bridge/bootstrapHtml";
 
 export { sendToChativaWebView } from "./bridge/postMessage";
 
+export { requestMicrophonePermission } from "./permissions";
+
+export type {
+  ChativaSpeechBridge,
+  NativeSpeechErrorReason,
+  NativeSpeechRecognitionSink,
+  NativeSpeechRecognizeOptions,
+  NativeSpeechRecognizer,
+  NativeSpeechResult,
+  NativeSpeechSynthesizeOptions,
+  NativeSpeechSynthesizer,
+  NativeSpeechVoice,
+} from "./speech/types";
+
 export type {
   BridgeInMessage,
   BridgeOutMessage,
@@ -18,6 +32,8 @@ export type {
   GenUIComponentSummary,
   MekikAuthSpec,
   MekikConnectorSpecOptions,
+  SpeechBridgeInMessage,
+  SpeechBridgeOutMessage,
 } from "./bridge/types";
 
 // Re-export core types so consumers don't need a separate `@chativa/core`

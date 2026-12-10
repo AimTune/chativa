@@ -105,5 +105,71 @@
     "summary_other": "{{count}} işlem",
     "failed": "{{count}} hatalı",
     "ariaToggle": "İşlem detaylarını aç/kapat"
+  },
+  "voice": {
+    "choicesSpoken": "Seçenekler: {{choices}}.",
+    "dictation": {
+      "start": "Sesle yaz (konuşmayı metne çevir)",
+      "stop": "Dikteyi durdur",
+      "listening": "Dinleniyor… şimdi konuşun"
+    },
+    "message": {
+      "label": "Sesli mesaj, {{duration}}",
+      "play": "Sesli mesajı oynat",
+      "pause": "Sesli mesajı duraklat",
+      "readAloud": "Sesli oku",
+      "stopReading": "Okumayı durdur",
+      "speed": "Oynatma hızı {{speed}}×"
+    },
+    "record": {
+      "start": "Sesli mesaj kaydet",
+      "recording": "Kaydediliyor…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "Sesli mesajı gönder",
+      "cancel": "Kaydı sil",
+      "holdHint": "Göndermek için bırak · kilitlemek için yukarı kaydır · iptal için sola kaydır",
+      "locked": "Kayıt kilitlendi"
+    },
+    "mode": {
+      "start": "Sesli modu başlat",
+      "title": "Sesli mod",
+      "end": "Sesli modu kapat",
+      "mute": "Mikrofonu sustur",
+      "unmute": "Mikrofonu aç",
+      "listen": "Konuşmak için dokun",
+      "stopListening": "Dinlemeyi durdur",
+      "interrupt": "Sözünü kes ve konuş",
+      "choices": "Seçenekler",
+      "yes": "Evet",
+      "no": "Hayır",
+      "handoff": "Sizi bir temsilciye bağlıyorum…",
+      "settings": "Ses ayarları",
+      "closeSettings": "Ayarları kapat",
+      "language": "Dil",
+      "voice": "Ses",
+      "defaultVoice": "Varsayılan ses",
+      "showHistory": "Konuşmayı göster",
+      "hideHistory": "Konuşmayı gizle",
+      "history": "Konuşma",
+      "historyEmpty": "Henüz bir şey söylenmedi.",
+      "you": "Siz",
+      "assistant": "Asistan",
+      "holdToTalk": "Konuşmak için basılı tut",
+      "progress": "Adım {{step}} / {{total}}"
+    },
+    "phase": {
+      "idle": "Konuşmak için dokun",
+      "listening": "Dinleniyor…",
+      "processing": "Düşünüyor…",
+      "speaking": "Konuşuyor…",
+      "muted": "Mikrofon kapalı"
+    },
+    "error": {
+      "notAllowed": "Mikrofon erişimi reddedildi. Tarayıcı ayarlarından izin verin.",
+      "unsupported": "Tarayıcınız sesli girişi desteklemiyor.",
+      "network": "Ses hizmetine ulaşılamıyor. Bağlantınızı kontrol edin.",
+      "noSpeech": "Bir şey duyamadım. Tekrar denemek için dokunun.",
+      "generic": "Seste bir sorun oluştu. Lütfen tekrar deneyin."
+    }
   }
 }

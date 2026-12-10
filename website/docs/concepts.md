@@ -97,6 +97,9 @@ Everything else is **optional capability hooks** that the engine feature-detects
 | `sendSurvey?(payload)` | End-of-conversation survey delivery. |
 | `onGenUIChunk?(cb)` | Generative UI streaming. |
 | `receiveComponentEvent?(...)` | Bidirectional events from streamed components. |
+| `sendAudio?(audio, message)` | Microphone button for [voice messages](./voice.md#voice-messages). |
+| `onAudioTranscript?(cb)` | Server-side transcripts shown under the user's [voice messages](./voice.md#server-transcripts). |
+| `startVoiceSession?(session)` / `endVoiceSession?()` | Hands-free [voice mode](./voice.md#voice-mode). |
 | `listConversations?` / `createConversation?` / `switchConversation?` / `closeConversation?` / `onConversationUpdate?` | Multi-conversation (agent-panel) mode. |
 | `setContext?(ctx)` | Receive the `ChativaContext` facade so handlers can manipulate the widget. |
 

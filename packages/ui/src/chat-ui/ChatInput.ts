@@ -2,9 +2,29 @@ import { LitElement, html, css, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { t } from "@chativa/core";
 import i18next from "../i18n/i18n";
-import { chatStore, SlashCommandRegistry, resolveText, type ISlashCommand } from "@chativa/core";
+import {
+  chatStore,
+  SlashCommandRegistry,
+  SpeechRegistry,
+  EventBus,
+  resolveText,
+  type ISlashCommand,
+  type RecordedAudio,
+  type SpeechErrorReason,
+} from "@chativa/core";
 import { renderIcon } from "../utils/icons";
+import { canShowDictation, canShowVoiceMessages, canShowVoiceMode } from "../voice/availability";
+import { formatDuration } from "./AudioMessage";
 import "./EmojiPicker";
+
+/** Recordings shorter than this are treated as an accidental tap and dropped. */
+const MIN_RECORDING_MS = 400;
+/** Hold-to-record: a press shorter than this is a tap. */
+const HOLD_MS = 300;
+/** Hold-to-record: slide this far up to lock the recording. */
+const LOCK_DISTANCE_PX = 60;
+/** Hold-to-record: slide this far towards the start edge to cancel. */
+const CANCEL_DISTANCE_PX = 80;
 
 @customElement("chat-input")
 class ChatInput extends LitElement {
@@ -84,6 +104,24 @@ class ChatInput extends LitElement {
 
     .text-input::placeholder {
       color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* More buttons (voice) — tighter row so the text field keeps its room. */
+    .input-area.compact {
+      gap: 4px;
+      padding-inline: 8px;
+    }
+
+    .input-area.compact .icon-btn:not(.mic-btn) {
+      width: 30px;
+      height: 30px;
+    }
+
+    .input-area.compact .text-input {
+      padding-inline: 12px;
     }
 
     .text-input:focus {
@@ -262,6 +300,113 @@ class ChatInput extends LitElement {
       white-space: nowrap;
     }
 
+    /* ── Voice: record button, recording bar, voice-mode button ── */
+    .mic-btn,
+    .voice-mode-btn {
+      width: 36px;
+      height: 36px;
+    }
+
+    .mic-btn {
+      background: var(--chativa-primary-color, #4f46e5);
+      color: #ffffff;
+      /* hold-to-record: keep touch drags from scrolling or opening a menu */
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mic-btn:hover {
+      background: var(--chativa-primary-color, #4f46e5);
+      color: #ffffff;
+      opacity: 0.9;
+    }
+
+    .recording-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.875rem;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #dc2626;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rec-dot { animation: recPulse 1.2s ease-in-out infinite; }
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .rec-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recording-bar.hold .rec-label {
+      flex: 1;
+      font-size: 0.75rem;
+    }
+
+    .recording-bar.hold .rec-level {
+      display: none;
+    }
+
+    .rec-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .rec-level {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(220, 38, 38, 0.15);
+      overflow: hidden;
+    }
+
+    .rec-level-fill {
+      height: 100%;
+      background: #dc2626;
+      transition: width 0.1s linear;
+    }
+
+    .icon-btn.dictating {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .icon-btn.dictating svg { animation: recPulse 1.2s ease-in-out infinite; }
+    }
+
+    .voice-error {
+      margin: 0 12px 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.75rem;
+    }
+
     /* ── Mobile: prevent iOS auto-zoom on input focus ──────── */
     @media (max-width: 480px) {
       .text-input {
@@ -276,15 +421,263 @@ class ChatInput extends LitElement {
   @state() private _dragOver = false;
   @state() private _slashMatches: ISlashCommand[] = [];
   @state() private _slashFocusIdx = 0;
+  @state() private _recording = false;
+  @state() private _recordElapsed = 0;
+  @state() private _recordLevel = 0;
+  @state() private _voiceError: SpeechErrorReason | null = null;
 
   private _onLangChange = () => { this.requestUpdate(); };
   private _unsubscribeChatStore!: () => void;
+  private _recordTimer: ReturnType<typeof setInterval> | null = null;
+  private _recordStartedAt = 0;
+  /** Set while `recorder.start()` is pending, so a second tap cannot start twice. */
+  private _recordStarting = false;
+  /** Hold-to-record: the mic is being held — releasing sends, sliding locks or cancels. */
+  @state() private _holdMode = false;
+  /** The recording was locked by sliding up; announced through the status bar. */
+  @state() private _recordLocked = false;
+  /** The pointer pressing the mic, while it is down. */
+  private _micGesture: { pointerId: number; x: number; y: number; t0: number; rtl: boolean } | null = null;
+  private _holdTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // ── Voice messages ────────────────────────────────────────
+
+  /**
+   * Hold-to-record (WhatsApp style). Pressing the mic starts recording; a
+   * quick tap leaves it running with the send / cancel buttons. Held longer,
+   * releasing sends, sliding up locks and sliding towards the start edge
+   * cancels. The mic button leaves the DOM once the recording bar renders,
+   * so the pointer is tracked on the document.
+   */
+  private _onMicPointerDown(e: PointerEvent) {
+    if (e.button !== 0 || (e.currentTarget as HTMLButtonElement).disabled || this._micGesture) return;
+    this._micGesture = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      t0: Date.now(),
+      rtl: getComputedStyle(this).direction === "rtl",
+    };
+    document.addEventListener("pointermove", this._onMicPointerMove);
+    document.addEventListener("pointerup", this._onMicPointerUp);
+    document.addEventListener("pointercancel", this._onMicPointerCancel);
+    this._holdTimer = setTimeout(() => {
+      this._holdTimer = null;
+      if (this._micGesture && this._recording) this._holdMode = true;
+    }, HOLD_MS);
+    void this._startRecording();
+  }
+
+  private _isMicPointer(e: PointerEvent): boolean {
+    return this._micGesture !== null && e.pointerId === this._micGesture.pointerId;
+  }
+
+  private _onMicPointerMove = (e: PointerEvent) => {
+    const g = this._micGesture;
+    if (!g || !this._isMicPointer(e) || !this._recording) return;
+    const dy = g.y - e.clientY;
+    const towardsStart = g.rtl ? e.clientX - g.x : g.x - e.clientX;
+    if (dy >= LOCK_DISTANCE_PX) this._lockRecording();
+    else if (towardsStart >= CANCEL_DISTANCE_PX) this._cancelRecording();
+  };
+
+  private _onMicPointerUp = (e: PointerEvent) => {
+    if (!this._isMicPointer(e)) return;
+    const hold = this._holdMode;
+    this._endMicGesture();
+    // A tap (released early) keeps recording with the send / cancel buttons.
+    if (hold) void this._finishRecording();
+  };
+
+  /** The browser took the pointer away — keep what was recorded, locked. */
+  private _onMicPointerCancel = (e: PointerEvent) => {
+    if (!this._isMicPointer(e)) return;
+    if (this._holdMode) this._lockRecording();
+    else this._endMicGesture();
+  };
+
+  /** Switch from hold mode to the hands-free recording bar. */
+  private _lockRecording() {
+    this._endMicGesture();
+    this._recordLocked = true;
+  }
+
+  private _endMicGesture() {
+    if (this._holdTimer !== null) clearTimeout(this._holdTimer);
+    this._holdTimer = null;
+    this._holdMode = false;
+    if (!this._micGesture) return;
+    this._micGesture = null;
+    document.removeEventListener("pointermove", this._onMicPointerMove);
+    document.removeEventListener("pointerup", this._onMicPointerUp);
+    document.removeEventListener("pointercancel", this._onMicPointerCancel);
+  }
+
+  private async _startRecording() {
+    const recorder = SpeechRegistry.getRecorder();
+    if (!recorder || this._recording || this._recordStarting) return;
+    this._abortDictation();
+    this._voiceError = null;
+    this._recordStarting = true;
+    try {
+      await recorder.start();
+    } catch (err) {
+      this._recordStarting = false;
+      const reason = ((err as { reason?: SpeechErrorReason })?.reason ?? "unknown") as SpeechErrorReason;
+      this._voiceError = reason;
+      EventBus.emit("voice_error", { reason, source: "recording" });
+      return;
+    }
+    this._recordStarting = false;
+    this._recording = true;
+    this._recordLocked = false;
+    // Still held after a slow start (e.g. the permission prompt) — hold mode now.
+    if (this._micGesture && Date.now() - this._micGesture.t0 >= HOLD_MS) this._holdMode = true;
+    this._recordStartedAt = Date.now();
+    this._recordElapsed = 0;
+    const maxMs = (chatStore.getState().theme.voice?.maxRecordingSeconds ?? 120) * 1000;
+    this._recordTimer = setInterval(() => {
+      this._recordElapsed = Date.now() - this._recordStartedAt;
+      this._recordLevel = recorder.getLevel?.() ?? 0;
+      if (this._recordElapsed >= maxMs) void this._finishRecording();
+    }, 150);
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector<HTMLElement>(".rec-send")?.focus();
+    });
+  }
+
+  private _stopTimer() {
+    if (this._recordTimer !== null) clearInterval(this._recordTimer);
+    this._recordTimer = null;
+  }
+
+  /** Stop and send the recording. */
+  private async _finishRecording() {
+    this._endMicGesture();
+    const recorder = SpeechRegistry.getRecorder();
+    if (!recorder || !this._recording) return;
+    this._stopTimer();
+    this._recording = false;
+    let audio: RecordedAudio;
+    try {
+      audio = await recorder.stop();
+    } catch {
+      return;
+    }
+    if (audio.durationMs < MIN_RECORDING_MS || audio.blob.size === 0) return;
+    this.dispatchEvent(
+      new CustomEvent<RecordedAudio>("send-audio", { detail: audio, bubbles: true, composed: true }),
+    );
+    this._focusTextarea();
+  }
+
+  /** Stop and throw the recording away. */
+  private _cancelRecording() {
+    this._endMicGesture();
+    if (!this._recording) return;
+    this._stopTimer();
+    this._recording = false;
+    SpeechRegistry.getRecorder()?.cancel();
+    this._focusTextarea();
+  }
+
+  private _focusTextarea() {
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector<HTMLElement>(".text-input, .mic-btn")?.focus();
+    });
+  }
+
+  private _onRecordingKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      this._cancelRecording();
+    }
+  };
+
+  // ── Dictation (speech-to-text into the input) ─────────────
+
+  @state() private _dictating = false;
+  /** Text already in the input when dictation started; speech is appended to it. */
+  private _dictationBase = "";
+
+  private _toggleDictation() {
+    if (this._dictating) this._stopDictation();
+    else this._startDictation();
+  }
+
+  private _startDictation() {
+    const recognizer = SpeechRegistry.getRecognizer();
+    if (!recognizer?.isSupported() || this._dictating) return;
+    this._voiceError = null;
+    this._dictationBase = this.value.trimEnd();
+    const compose = (heard: string) =>
+      [this._dictationBase, heard.trim()].filter(Boolean).join(" ");
+    recognizer.onResult((r) => {
+      if (!this._dictating) return;
+      this.value = compose(r.text);
+      this._resizeTextarea();
+    });
+    recognizer.onError((e) => {
+      if (!this._dictating || e.reason === "aborted") return;
+      // Silence is not an error worth a banner — just stop.
+      if (e.reason !== "no-speech") this._voiceError = e.reason;
+      EventBus.emit("voice_error", { reason: e.reason, source: "recognition" });
+    });
+    recognizer.onEnd(() => {
+      if (!this._dictating) return;
+      this._dictating = false;
+      EventBus.emit("voice_dictation_ended", { text: this.value });
+      this._focusTextarea();
+    });
+    this._dictating = true;
+    const lang = chatStore.getState().theme.voice?.lang || i18next.language || "en";
+    recognizer.start({ lang, interim: true });
+    EventBus.emit("voice_dictation_started", undefined);
+  }
+
+  /** Stop listening; the recognised text stays in the input for review. */
+  private _stopDictation() {
+    if (!this._dictating) return;
+    SpeechRegistry.getRecognizer()?.stop();
+  }
+
+  /** Stop listening and discard nothing typed so far, without waiting for a final result. */
+  private _abortDictation() {
+    if (!this._dictating) return;
+    this._dictating = false;
+    SpeechRegistry.getRecognizer()?.abort();
+  }
+
+  private _resizeTextarea() {
+    this.updateComplete.then(() => {
+      const ta = this.shadowRoot?.querySelector<HTMLTextAreaElement>(".text-input");
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = `${ta.scrollHeight}px`;
+    });
+  }
+
+  private _startVoiceMode() {
+    this._abortDictation();
+    this.dispatchEvent(new CustomEvent("voice-mode-start", { bubbles: true, composed: true }));
+  }
+
+  private _voiceErrorText(reason: SpeechErrorReason): string {
+    switch (reason) {
+      case "not-allowed": return t("voice.error.notAllowed");
+      case "unsupported": return t("voice.error.unsupported");
+      case "network": return t("voice.error.network");
+      default: return t("voice.error.generic");
+    }
+  }
 
   // ── Text input ────────────────────────────────────────────
 
   private _onInput(e: Event) {
     const el = e.target as HTMLTextAreaElement;
     this.value = el.value;
+    this._voiceError = null;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
     this._updateSlashMatches();
@@ -334,6 +727,10 @@ class ChatInput extends LitElement {
     if (e.key === "Escape" && this._pickerOpen) {
       this._pickerOpen = false;
     }
+    if (e.key === "Escape" && this._dictating) {
+      e.stopPropagation();
+      this._stopDictation();
+    }
   }
 
   private _selectSlashCommand(cmd: ISlashCommand) {
@@ -350,6 +747,7 @@ class ChatInput extends LitElement {
   }
 
   private _send() {
+    this._abortDictation();
     const text = this.value.trim();
     const hasFiles = this._files.length > 0;
 
@@ -500,17 +898,68 @@ class ChatInput extends LitElement {
     document.removeEventListener("click", this._onDocumentClick);
     i18next.off("languageChanged", this._onLangChange);
     this._unsubscribeChatStore?.();
+    this._cancelRecording();
+    this._abortDictation();
     super.disconnectedCallback();
   }
 
   // ── Render ────────────────────────────────────────────────
 
+  private _renderRecording() {
+    const max = (chatStore.getState().theme.voice?.maxRecordingSeconds ?? 120) * 1000;
+    return html`
+      <div class="input-area" @keydown=${this._onRecordingKeyDown}>
+        <button
+          class="icon-btn rec-cancel"
+          type="button"
+          aria-label=${t("voice.record.cancel")}
+          title=${t("voice.record.cancel")}
+          @click=${this._cancelRecording}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+          </svg>
+        </button>
+        <div class="recording-bar ${this._holdMode ? "hold" : ""}" role="status" aria-live="polite">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span class="rec-label">${this._holdMode
+            ? t("voice.record.holdHint")
+            : this._recordLocked ? t("voice.record.locked") : t("voice.record.recording")}</span>
+          <span class="rec-level" aria-hidden="true">
+            <span class="rec-level-fill" style="display:block;width:${Math.round(this._recordLevel * 100)}%"></span>
+          </span>
+          <span class="rec-time" aria-label=${t("voice.record.elapsed", { time: formatDuration(this._recordElapsed), max: formatDuration(max) })}>
+            ${formatDuration(this._recordElapsed)}
+          </span>
+        </div>
+        <button
+          class="send-btn rec-send"
+          type="button"
+          aria-label=${t("voice.record.send")}
+          title=${t("voice.record.send")}
+          @click=${this._finishRecording}
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            ${renderIcon("send", svg`<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />`)}
+          </svg>
+        </button>
+      </div>
+    `;
+  }
+
   render() {
     const hasText = this.value.trim().length > 0;
     const hasFiles = this._files.length > 0;
     const connected = chatStore.getState().connectorStatus === "connected";
+    const showMic = !hasText && !hasFiles && canShowVoiceMessages();
+    const showVoiceMode = canShowVoiceMode();
+
+    if (this._recording) return this._renderRecording();
 
     return html`
+      ${this._voiceError ? html`
+        <div class="voice-error" role="alert">${this._voiceErrorText(this._voiceError)}</div>
+      ` : nothing}
       ${this._files.length > 0 ? html`
         <div class="file-previews">
           ${this._files.map((f, i) => html`
@@ -533,7 +982,7 @@ class ChatInput extends LitElement {
       ` : nothing}
 
       <div
-        class="input-area ${connected ? "" : "disconnected"} ${this._dragOver ? "drag-over" : ""}"
+        class="input-area ${connected ? "" : "disconnected"} ${this._dragOver ? "drag-over" : ""} ${showVoiceMode || canShowDictation() ? "compact" : ""}"
         @dragover=${this._onDragOver}
         @dragleave=${this._onDragLeave}
         @drop=${this._onDrop}
@@ -575,6 +1024,22 @@ class ChatInput extends LitElement {
           </svg>
         </button>
 
+        ${canShowDictation() ? html`
+          <button
+            class="icon-btn dictation-btn ${this._dictating ? "dictating" : ""}"
+            type="button"
+            aria-pressed=${this._dictating ? "true" : "false"}
+            aria-label=${this._dictating ? t("voice.dictation.stop") : t("voice.dictation.start")}
+            title=${this._dictating ? t("voice.dictation.stop") : t("voice.dictation.start")}
+            ?disabled=${!connected}
+            @click=${(e: MouseEvent) => { e.stopPropagation(); this._toggleDictation(); }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              ${renderIcon("dictation", svg`<rect x="9" y="2" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 17v4" /><path d="M3 21h6M15 21h6" />`)}
+            </svg>
+          </button>
+        ` : nothing}
+
         <textarea
           class="text-input"
           dir="auto"
@@ -582,7 +1047,7 @@ class ChatInput extends LitElement {
           .value=${this.value}
           @input=${this._onInput}
           @keydown=${this._onKeyDown}
-          placeholder="${t("input.placeholder")}"
+          placeholder="${this._dictating ? t("voice.dictation.listening") : t("input.placeholder")}"
           aria-label="${t("input.placeholder")}"
           aria-autocomplete="list"
           aria-expanded="${this._slashMatches.length > 0}"
@@ -593,17 +1058,48 @@ class ChatInput extends LitElement {
           ?disabled=${!connected}
         ></textarea>
 
-        <button
-          class="send-btn"
-          type="button"
-          ?disabled=${(!hasText && !hasFiles) || !connected}
-          @click=${this._send}
-          aria-label="${t("input.send")}"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-            ${renderIcon("send", svg`<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />`)}
-          </svg>
-        </button>
+        ${showVoiceMode ? html`
+          <button
+            class="icon-btn voice-mode-btn"
+            type="button"
+            aria-label=${t("voice.mode.start")}
+            title=${t("voice.mode.start")}
+            ?disabled=${!connected}
+            @click=${this._startVoiceMode}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              ${renderIcon("voiceMode", svg`<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />`)}
+            </svg>
+          </button>
+        ` : nothing}
+
+        ${showMic ? html`
+          <button
+            class="icon-btn mic-btn"
+            type="button"
+            aria-label=${t("voice.record.start")}
+            title=${t("voice.record.start")}
+            ?disabled=${!connected}
+            @pointerdown=${this._onMicPointerDown}
+            @click=${this._startRecording}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              ${renderIcon("microphone", svg`<rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />`)}
+            </svg>
+          </button>
+        ` : html`
+          <button
+            class="send-btn"
+            type="button"
+            ?disabled=${(!hasText && !hasFiles) || !connected}
+            @click=${this._send}
+            aria-label="${t("input.send")}"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              ${renderIcon("send", svg`<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />`)}
+            </svg>
+          </button>
+        `}
       </div>
 
       <!-- Slash command popup -->

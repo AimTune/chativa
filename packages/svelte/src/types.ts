@@ -2,12 +2,14 @@ import type { Snippet } from "svelte";
 import type {
   ConnectorStatus,
   DeepPartial,
+  EventBusPayloadMap,
   IConnector,
   IExtension,
   IncomingMessage,
   OutgoingMessage,
   SurveyPayload,
   ThemeConfig,
+  VoiceConfig,
 } from "@chativa/core";
 
 export interface ChativaProviderProps {
@@ -17,6 +19,11 @@ export interface ChativaProviderProps {
   extensions?: IExtension[];
   /** Theme overrides, deep-merged over the default theme. Reactive — updates (including deep `$state` mutations) re-apply. */
   theme?: DeepPartial<ThemeConfig>;
+  /**
+   * Voice settings (microphone button, voice mode, read-aloud, speech
+   * language, …) — shorthand for `theme.voice`, merged over it. Reactive.
+   */
+  voice?: VoiceConfig;
   /** Initial locale override (e.g. `"tr"`, `"en"`), skipping browser detection. */
   locale?: string;
   /** Flat i18n translation overrides, applied to every registered language — see `ChativaSettings.i18n` in `@chativa/core` for the full per-language format. */
@@ -51,6 +58,26 @@ export interface ChatIvaProps {
   onwidgetopen?: () => void;
   /** The chat panel closed. */
   onwidgetclose?: () => void;
+  /** Voice mode opened (`voice_mode_started`). */
+  onvoicemodestart?: (payload: EventBusPayloadMap["voice_mode_started"]) => void;
+  /** Voice mode closed — by the user, a backend tool, an error or teardown (`voice_mode_ended`). */
+  onvoicemodeend?: (payload: EventBusPayloadMap["voice_mode_ended"]) => void;
+  /** The user recorded and sent a voice message (`voice_message_sent`). */
+  onvoicemessagesent?: (payload: EventBusPayloadMap["voice_message_sent"]) => void;
+  /** The user finished an utterance in voice mode — the final transcript (`voice_transcript`). */
+  onvoicetranscript?: (payload: EventBusPayloadMap["voice_transcript"]) => void;
+  /** The user picked a voice-mode choice, by voice or by tap (`voice_choice_selected`). */
+  onvoicechoiceselect?: (payload: EventBusPayloadMap["voice_choice_selected"]) => void;
+  /** The backend invoked a voice-mode tool (`voice_tool_invoked`). */
+  onvoicetoolinvoke?: (payload: EventBusPayloadMap["voice_tool_invoked"]) => void;
+  /** Recording, recognition or speech failed (`voice_error`). */
+  onvoiceerror?: (payload: EventBusPayloadMap["voice_error"]) => void;
+  /** The backend handed the voice conversation to a person (`voice_handoff`). */
+  onvoicehandoff?: (payload: EventBusPayloadMap["voice_handoff"]) => void;
+  /** A chat message started being read aloud (`voice_read_aloud_started`). */
+  onreadaloudstart?: (payload: EventBusPayloadMap["voice_read_aloud_started"]) => void;
+  /** Reading a chat message aloud finished or was stopped (`voice_read_aloud_ended`). */
+  onreadaloudend?: (payload: EventBusPayloadMap["voice_read_aloud_ended"]) => void;
 }
 
 export interface ChatBotButtonProps {

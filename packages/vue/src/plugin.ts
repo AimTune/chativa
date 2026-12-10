@@ -7,6 +7,7 @@ import {
   type IExtension,
   type DeepPartial,
   type ThemeConfig,
+  type VoiceConfig,
 } from "@chativa/core";
 import { ChatIva } from "./ChatIva";
 import { ChatBotButton } from "./ChatBotButton";
@@ -22,6 +23,11 @@ export interface ChativaPluginOptions {
   extensions?: IExtension[];
   /** Theme overrides, deep-merged over the default theme. */
   theme?: DeepPartial<ThemeConfig>;
+  /**
+   * Voice settings (microphone button, voice mode, read-aloud, speech
+   * language, …) — shorthand for `theme.voice`, merged over it.
+   */
+  voice?: VoiceConfig;
   /** Initial locale override (e.g. `"tr"`, `"en"`), skipping browser detection. */
   locale?: string;
   /** Flat i18n translation overrides, applied to every registered language — see `ChativaSettings.i18n` in `@chativa/core` for the full per-language format. */
@@ -48,7 +54,7 @@ export interface ChativaPluginOptions {
  */
 export function applyChativaOptions(options: ChativaPluginOptions): void {
   if (!canUseDOM()) return;
-  const { connector, extensions, theme, locale, i18n } = options;
+  const { connector, extensions, theme, voice, locale, i18n } = options;
 
   const name = resolveConnectorName(connector);
   if (name) chatStore.getState().setConnector(name);
@@ -60,6 +66,7 @@ export function applyChativaOptions(options: ChativaPluginOptions): void {
   });
 
   if (theme) chatStore.getState().setTheme(theme);
+  if (voice) chatStore.getState().setTheme({ voice });
 
   // `i18next` is initialised by `@chativa/ui`, which the components load
   // lazily — so at install time there is usually nothing to write into yet.

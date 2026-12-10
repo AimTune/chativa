@@ -33,6 +33,22 @@ export interface MessageActionSupport {
     editMessage: CapabilitySupport;
 }
 
+/**
+ * Whether the active connector supports the voice features. Written by
+ * ChatEngine from the connector's methods and its capability announcements;
+ * the UI also checks `theme.voice` and browser support.
+ */
+export interface VoiceSupport {
+    /** Voice messages (`IConnector.sendAudio`). */
+    message: CapabilitySupport;
+    /** Voice conversation mode (`IConnector.startVoiceSession`). */
+    mode: CapabilitySupport;
+    /** Speech-to-text dictation (opt-in via `ConnectorCapabilities.dictation`). */
+    dictation: CapabilitySupport;
+}
+
+const NO_VOICE: VoiceSupport = { message: "unsupported", mode: "unsupported", dictation: "unsupported" };
+
 const NO_MESSAGE_ACTIONS: MessageActionSupport = {
     regenerate: "unsupported",
     editMessage: "unsupported",
@@ -90,6 +106,8 @@ export interface ChatStoreState {
      * ChatEngine on init and whenever the connector reports capabilities.
      */
     messageActionSupport: MessageActionSupport;
+    /** Whether the active connector supports voice messages / voice mode. */
+    voiceSupport: VoiceSupport;
 
     toggle: () => void;
     open: () => void;
@@ -117,6 +135,7 @@ export interface ChatStoreState {
     /** Drop all collected tool calls (e.g. after attaching them to a message). */
     clearToolCalls: () => void;
     setMessageActionSupport: (support: MessageActionSupport) => void;
+    setVoiceSupport: (support: VoiceSupport) => void;
     /**
      * Reset all per-session runtime fields (history pagination, typing,
      * unread, reconnect attempts) back to their initial values. Preserves
@@ -152,6 +171,7 @@ const store = createStore<ChatStoreState>((setState, getState) => ({
     searchQuery: "",
     activeToolCalls: [],
     messageActionSupport: NO_MESSAGE_ACTIONS,
+    voiceSupport: NO_VOICE,
 
     toggle: () => {
         setState((s) => ({
@@ -264,6 +284,9 @@ const store = createStore<ChatStoreState>((setState, getState) => ({
 
     setMessageActionSupport: (support: MessageActionSupport) =>
         setState(() => ({ messageActionSupport: { ...support } })),
+
+    setVoiceSupport: (support: VoiceSupport) =>
+        setState(() => ({ voiceSupport: { ...support } })),
 
     resetSession: () => {
         if (_typingTimer !== null) {

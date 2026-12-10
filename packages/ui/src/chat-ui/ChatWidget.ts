@@ -8,11 +8,13 @@ import {
   MessageTypeRegistry,
   messageStore,
   chatStore,
+  voiceStore,
   createOutgoingMessage,
   applyGlobalSettings,
   type EndOfConversationSurveyConfig,
   type GenUIEventOptions,
   type SurveyPayload,
+  type RecordedAudio,
 } from "@chativa/core";
 import { ChatbotMixin } from "../mixins/ChatbotMixin";
 import { registerCommand } from "../commands/index";
@@ -26,6 +28,9 @@ import "./CardMessage";
 import "./ButtonsMessage";
 import "./FileMessage";
 import "./VideoMessage";
+import "./AudioMessage";
+import "./VoiceModeScreen";
+import "../voice/index";
 import "./CarouselMessage";
 import "./ChatInput";
 import "./ChatMessageList";
@@ -263,6 +268,7 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
   // ── Lifecycle ────────────────────────────────────────────────────────
 
   private _unsubscribeMessages!: () => void;
+  private _unsubscribeVoice!: () => void;
   private _engine!: ChatEngine;
   private _multiEngine: MultiConversationEngine | null = null;
   /** True once the engine has been initialised (on first open). */
@@ -312,6 +318,9 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
     this._multiEngine = new MultiConversationEngine(adapter);
     this._engine = this._multiEngine.chatEngine;
     this._unsubscribeMessages = messageStore.subscribe(() => this.requestUpdate());
+    this._unsubscribeVoice = voiceStore.subscribe((s, prev) => {
+      if (s.active !== prev.active) this._onVoiceActiveChange(s.active);
+    });
     window.visualViewport?.addEventListener("resize", this._onVisualViewport);
     window.visualViewport?.addEventListener("scroll", this._onVisualViewport);
     document.addEventListener("keydown", this._onKeyDown);
@@ -322,6 +331,8 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
     this.addEventListener("chativa-regenerate", this._onRegenerate as EventListener);
     this.addEventListener("chativa-edit-message", this._onEditMessage as EventListener);
     this.addEventListener("send-file", this._onSendFile as EventListener);
+    this.addEventListener("send-audio", this._onSendAudio as EventListener);
+    this.addEventListener("voice-mode-start", this._onVoiceModeStart as EventListener);
     this.addEventListener("chat-load-history", this._onLoadHistory as EventListener);
     this.addEventListener("genui-send-event", this._onGenUISendEvent as EventListener);
     this.addEventListener("show-conversations", this._onShowConversations as EventListener);
@@ -344,6 +355,7 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
 
   disconnectedCallback() {
     this._unsubscribeMessages?.();
+    this._unsubscribeVoice?.();
     this._multiEngine?.destroy().catch(() => {});
     // connectedCallback builds a fresh engine on re-attach — drop the dead
     // reference and re-arm lazy init so the new engine actually connects.
@@ -360,6 +372,8 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
     this.removeEventListener("chativa-regenerate", this._onRegenerate as EventListener);
     this.removeEventListener("chativa-edit-message", this._onEditMessage as EventListener);
     this.removeEventListener("send-file", this._onSendFile as EventListener);
+    this.removeEventListener("send-audio", this._onSendAudio as EventListener);
+    this.removeEventListener("voice-mode-start", this._onVoiceModeStart as EventListener);
     this.removeEventListener("chat-load-history", this._onLoadHistory as EventListener);
     this.removeEventListener("genui-send-event", this._onGenUISendEvent as EventListener);
     this.removeEventListener("show-conversations", this._onShowConversations as EventListener);
@@ -516,6 +530,28 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
         .catch((err: unknown) => console.error("[ChatWidget] sendFile failed:", err));
     }
   };
+
+  private _onSendAudio = (e: CustomEvent<RecordedAudio>) => {
+    this._engine
+      ?.sendAudio(e.detail)
+      .catch((err: unknown) => console.error("[ChatWidget] sendAudio failed:", err));
+  };
+
+  private _onVoiceModeStart = () => {
+    this._engine?.voice
+      .start()
+      .catch((err: unknown) => console.error("[ChatWidget] voice mode failed:", err));
+  };
+
+  /** Focus moves into the voice screen on open and back to the input on close. */
+  private _onVoiceActiveChange(active: boolean): void {
+    this.requestUpdate();
+    if (active) return;
+    this.updateComplete.then(() => {
+      const input = this.shadowRoot?.querySelector("chat-input")?.shadowRoot;
+      input?.querySelector<HTMLElement>(".voice-mode-btn, .text-input")?.focus();
+    });
+  }
 
   private _onLoadHistory = () => {
     this._engine.loadHistory()
@@ -767,6 +803,8 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
     const result: HTMLElement[] = [];
     const collect = (root: ShadowRoot | Element) => {
       for (const el of root.querySelectorAll<HTMLElement>("*")) {
+        // Content hidden behind the voice-mode screen is inert.
+        if (el.closest("[inert]")) continue;
         if ((el as HTMLElement).matches?.(SELECTOR)) result.push(el);
         if (el.shadowRoot) collect(el.shadowRoot);
       }
@@ -780,6 +818,11 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
 
     if (e.key === "Escape") {
       e.preventDefault();
+      // Escape leaves voice mode first; the next one closes the widget.
+      if (voiceStore.getState().active) {
+        void this._engine?.voice.end("user");
+        return;
+      }
       this._requestClose();
       return;
     }
@@ -839,6 +882,9 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
     }
 
     if (!isOpened && this._wasOpened) {
+      // Closing the widget ends a voice conversation — nothing may keep
+      // listening or speaking behind a closed window.
+      if (voiceStore.getState().active) void this._engine?.voice.end("user");
       // Return focus to the element that was active before the dialog opened
       this._prevActiveElement?.focus();
       this._prevActiveElement = null;
@@ -896,6 +942,7 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
       mode === "inline" ? "inline-mode" : "",
     ].filter(Boolean).join(" ");
     const { bottomText } = resolveDisclaimerContent(this.theme.disclaimer);
+    const voiceActive = voiceStore.getState().active && !!this._engine;
 
     return html`
       <div
@@ -915,13 +962,17 @@ export class ChatWidget extends ChatbotMixin(LitElement) {
           <chat-header .showConvToggle=${this.theme.enableMultiConversation === true}></chat-header>
           <end-of-conversation-survey overlay></end-of-conversation-survey>
         ` : html`
-          <chat-header .showConvToggle=${this.theme.enableMultiConversation === true}></chat-header>
-          <chat-message-list></chat-message-list>
-          <chat-input @send-message=${this.handleSendMessage.bind(this)}></chat-input>
+          <chat-header ?inert=${voiceActive} .showConvToggle=${this.theme.enableMultiConversation === true}></chat-header>
+          <chat-message-list ?inert=${voiceActive}></chat-message-list>
+          <chat-input ?inert=${voiceActive} @send-message=${this.handleSendMessage.bind(this)}></chat-input>
           ${bottomText ? html`
             <aside class="ai-disclaimer" role="note">${bottomText}</aside>
           ` : nothing}
         `}
+
+        ${voiceActive ? html`
+          <chativa-voice-mode .controller=${this._engine.voice}></chativa-voice-mode>
+        ` : nothing}
 
         ${this._showDropOverlay ? html`
           <div class="drop-overlay" aria-hidden="true">

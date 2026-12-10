@@ -112,3 +112,11 @@ GenUIRegistry.register("html",                GenUIHtmlElement as unknown as typ
 // subscription turns each definition into a custom element and registers it.
 // Replays anything published before this bundle loaded.
 subscribeServerComponents();
+
+// ── Voice mode ────────────────────────────────────────────────────────────────
+// `voice_show_component` puts a component on the voice-mode screen by name;
+// resolve those names through the same registry the chat uses.
+import { VoiceScreenRegistry } from "@chativa/core";
+VoiceScreenRegistry.setComponentResolver(
+  (name) => GenUIRegistry.resolve(name)?.component as CustomElementConstructor | undefined,
+);

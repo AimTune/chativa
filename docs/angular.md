@@ -116,6 +116,16 @@ Content projected into the component lands in `<chat-iva>`'s light DOM.
 | `(surveySubmit)` | `SurveyPayload` | The end-of-conversation survey was submitted. |
 | `(widgetOpen)` | `void` | The chat panel opened. |
 | `(widgetClose)` | `void` | The chat panel closed. |
+| `(voiceModeStart)` | `{ lang }` | Voice mode opened. (`voice_mode_started`) |
+| `(voiceModeEnd)` | `{ reason }` | Voice mode closed: by the user, a backend tool, an error or teardown. (`voice_mode_ended`) |
+| `(voiceMessageSent)` | `{ messageId, durationMs, mimeType }` | The user recorded and sent a voice message. (`voice_message_sent`) |
+| `(voiceTranscript)` | `{ text }` | The user finished an utterance in voice mode (final transcript). (`voice_transcript`) |
+| `(voiceChoiceSelect)` | `{ label, value }` | The user picked a voice-mode choice, by voice or by tap. (`voice_choice_selected`) |
+| `(voiceToolInvoke)` | `{ name, args }` | The backend invoked a voice tool. (`voice_tool_invoked`) |
+| `(voiceError)` | `{ reason, source? }` | Recording, recognition or speech failed. (`voice_error`) |
+| `(voiceHandoff)` | `{ reason? }` | The backend handed the voice conversation to a person. (`voice_handoff`) |
+| `(readAloudStart)` | `{ messageId }` | A chat message started being read aloud. (`voice_read_aloud_started`) |
+| `(readAloudEnd)` | `{ messageId }` | Reading a chat message aloud finished or was stopped. (`voice_read_aloud_ended`) |
 | `(chativaReset)` | `void` | `<chat-iva>` dispatched `chativa-reset` — it is about to rebuild its engine after a survey. Swap the registered connector here to start the next conversation with fresh credentials. |
 
 `<chat-iva>` does not dispatch DOM events for messages or connection changes — those are published on `@chativa/core`'s `EventBus`. The wrapper subscribes to the matching `EventBus` events (`message_received`, `message_sent`, `connector_status_changed`, `survey_submitted`, `widget_opened`, `widget_closed`) in `ngOnInit` and unsubscribes in `ngOnDestroy`; `chativaReset` is a DOM listener on the element itself. Like the `EventBus` they come from, these outputs are app-wide: two `<chativa-chat-iva>` instances on one page both see every message.
@@ -177,6 +187,10 @@ An injectable (`providedIn: "root"`) for changing Chativa at runtime. Every meth
 | `setTranslations(overrides)` | Flat translation overrides applied to every language, re-applied on language switch. |
 | `open()` / `close()` / `toggle()` | Open or close the chat panel. |
 | `on(event, handler)` | Subscribe to an `EventBus` event; returns an unsubscribe function. Remaining subscriptions are removed when the injector is destroyed. |
+| `setVoiceConfig(voice)` | Deep-merge `VoiceConfig` over `theme.voice`. See [Voice](#voice). |
+| `voice` | Voice-mode actions (getter): `start()`, `end()`, `speak()`, `showChoices()`, `showCard()`, `setLanguage()`, `stopReadAloud()`, … |
+| `voiceState` / `readAloudMessageId` | Current `VoiceModeState`, and the id of the message being read aloud or `null` (getters). |
+| `onVoiceStateChange(handler)` | Call `handler` with the voice-mode state on every change; returns an unsubscribe function. Removed when the injector is destroyed. |
 
 ```ts
 import { DestroyRef, inject } from "@angular/core";
@@ -207,10 +221,47 @@ Accepted by `provideChativa()`, `ChativaModule.forRoot()` and `ChativaService.co
 | `connector` | `string \| IConnector` | Registered (if an instance) and activated. |
 | `extensions` | `IExtension[]` | Installed once. |
 | `theme` | `DeepPartial<ThemeConfig>` | Theme overrides. |
+| `voice` | `VoiceConfig` | [Voice](./voice.md) settings, shorthand for `theme.voice`. Applied after `theme`, so it wins when both set a field. |
 | `locale` | `string` | Initial locale, skipping browser detection. |
 | `i18n` | `Record<string, unknown>` | Flat translation overrides for every language. |
 
 `provideChativa()` runs through `ENVIRONMENT_INITIALIZER`, so the config is applied before any component renders. The config object is also available as the `CHATIVA_CONFIG` injection token.
+
+## Voice
+
+Configure the [voice features](./voice.md) with `ChativaConfig.voice` (or `ChativaService.setVoiceConfig()` at runtime), and listen to the voice outputs on `<chativa-chat-iva>`:
+
+```ts
+provideChativa({
+  connector: new DummyConnector(),
+  voice: { readAloud: true, listenMode: "push", languages: ["en-US", "tr-TR"] },
+}),
+```
+
+```html
+<chativa-chat-iva (voiceTranscript)="onTranscript($event.text)" (voiceError)="onVoiceError($event)" />
+```
+
+`ChativaService.voice` holds the [`context.voice`](./voice.md#from-a-connector-contextvoice) actions plus `stopReadAloud()`. `voiceState` and `readAloudMessageId` read the current state, and `onVoiceStateChange()` follows it:
+
+```ts
+export class VoiceButton {
+  private readonly chativa = inject(ChativaService);
+  readonly active = signal(this.chativa.voiceState.active);
+
+  constructor() {
+    const off = this.chativa.onVoiceStateChange((state) => this.active.set(state.active));
+    inject(DestroyRef).onDestroy(off);
+  }
+
+  toggle() {
+    if (this.active()) void this.chativa.voice.end();
+    else void this.chativa.voice.start(); // resolves false without speech recognition
+  }
+}
+```
+
+Like `on()`, `onVoiceStateChange()` handlers run outside the wrappers' change detection, so write to a signal (or call `markForCheck()`) in them.
 
 ## Change detection: Zone.js and zoneless
 

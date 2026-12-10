@@ -105,5 +105,71 @@
     "summary_other": "{{count}} operations",
     "failed": "{{count}} failed",
     "ariaToggle": "Toggle tool call details"
+  },
+  "voice": {
+    "choicesSpoken": "Options: {{choices}}.",
+    "dictation": {
+      "start": "Dictate (speech to text)",
+      "stop": "Stop dictation",
+      "listening": "Listening… speak now"
+    },
+    "message": {
+      "label": "Voice message, {{duration}}",
+      "play": "Play voice message",
+      "pause": "Pause voice message",
+      "readAloud": "Read aloud",
+      "stopReading": "Stop reading",
+      "speed": "Playback speed {{speed}}×"
+    },
+    "record": {
+      "start": "Record a voice message",
+      "recording": "Recording…",
+      "elapsed": "{{time}} of {{max}}",
+      "send": "Send voice message",
+      "cancel": "Discard recording",
+      "holdHint": "Release to send · slide up to lock · slide left to cancel",
+      "locked": "Recording locked"
+    },
+    "mode": {
+      "start": "Start voice mode",
+      "title": "Voice mode",
+      "end": "End voice mode",
+      "mute": "Mute microphone",
+      "unmute": "Turn microphone on",
+      "listen": "Tap to talk",
+      "stopListening": "Stop listening",
+      "interrupt": "Interrupt and talk",
+      "choices": "Choices",
+      "yes": "Yes",
+      "no": "No",
+      "handoff": "Connecting you to a person…",
+      "settings": "Voice settings",
+      "closeSettings": "Close settings",
+      "language": "Language",
+      "voice": "Voice",
+      "defaultVoice": "Default voice",
+      "showHistory": "Show conversation",
+      "hideHistory": "Hide conversation",
+      "history": "Conversation",
+      "historyEmpty": "Nothing said yet.",
+      "you": "You",
+      "assistant": "Assistant",
+      "holdToTalk": "Hold to talk",
+      "progress": "Step {{step}} of {{total}}"
+    },
+    "phase": {
+      "idle": "Tap to talk",
+      "listening": "Listening…",
+      "processing": "Thinking…",
+      "speaking": "Speaking…",
+      "muted": "Microphone off"
+    },
+    "error": {
+      "notAllowed": "Microphone access was denied. Allow it in your browser settings.",
+      "unsupported": "Your browser does not support voice input.",
+      "network": "The voice service is unreachable. Check your connection.",
+      "noSpeech": "I didn't hear anything. Tap to try again.",
+      "generic": "Something went wrong with voice. Please try again."
+    }
   }
 }

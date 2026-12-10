@@ -18,6 +18,8 @@ export { useMessages } from "./composables/useMessages";
 export type { UseMessagesReturn } from "./composables/useMessages";
 export { useGenUIStream } from "./composables/useGenUIStream";
 export type { GenUIStream, UseGenUIStreamReturn } from "./composables/useGenUIStream";
+export { useChativaVoice } from "./composables/useChativaVoice";
+export type { UseChativaVoiceReturn, ChativaVoiceActions } from "./composables/useChativaVoice";
 
 // ── Re-exported `@chativa/core` types for consumer apps ──────────────────────
 // (`@chativa/core` is a required peer dependency, so this adds no extra install.)
@@ -50,6 +52,15 @@ export type {
   GenUIStreamState,
   GenUIEventOptions,
   ToolCall,
+  VoiceConfig,
+  VoiceCharacterConfig,
+  VoiceModeState,
+  VoicePhase,
+  VoiceChoice,
+  VoiceCharacter,
+  VoiceCard,
+  VoiceProgress,
+  VoiceBannerTone,
 } from "@chativa/core";
 
 // ── Global component types for `app.use(ChativaPlugin)` users ────────────────

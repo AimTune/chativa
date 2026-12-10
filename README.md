@@ -56,6 +56,7 @@ Full guide → [docs/getting-started.md](docs/getting-started.md).
 | **i18n** | 20 languages out of the box (incl. pt-BR, zh-CN/zh-TW, ar, he); [extend at runtime](docs/i18n.md). |
 | **End-of-conversation survey** | [Star rating + comment](docs/survey.md), connector-routed. |
 | **Message actions** | [Copy (incl. code blocks), regenerate, edit-and-resend](docs/message-actions.md) — shown when the connector and its server support them — plus custom actions. |
+| **Voice** | [Voice messages, speech-to-text dictation, read-aloud and a hands-free voice mode](docs/voice.md) with spoken, numbered choices, push-to-talk, barge-in and backend-callable voice tools (cards, forms, confirmations, hand-off) — shown when the connector supports them; swappable speech providers. |
 | **Multi-conversation** | [Agent-panel mode](docs/multi-conversation.md) for helpdesk scenarios. |
 
 ## Documentation
@@ -78,6 +79,7 @@ Full guide → [docs/getting-started.md](docs/getting-started.md).
 | [Slash commands](docs/slash-commands.md) | Built-ins + registering your own |
 | [Survey](docs/survey.md) | End-of-conversation flow |
 | [Message actions](docs/message-actions.md) | Copy, regenerate, edit, custom actions |
+| [Voice](docs/voice.md) | Voice messages, dictation, read aloud, voice mode, voice tools, speech providers |
 | [Multi-conversation](docs/multi-conversation.md) | Agent-panel mode |
 | [i18n](docs/i18n.md) | Localisation |
 | [Sandbox](docs/sandbox.md) | The hosted playground |

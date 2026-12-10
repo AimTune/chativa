@@ -103,5 +103,71 @@
     "summary_other": "{{count}} 項操作",
     "failed": "{{count}} 項失敗",
     "ariaToggle": "展開/收合工具呼叫詳細資料"
+  },
+  "voice": {
+    "choicesSpoken": "選項：{{choices}}。",
+    "dictation": {
+      "start": "語音輸入(語音轉文字)",
+      "stop": "停止語音輸入",
+      "listening": "正在聆聽…請說話"
+    },
+    "message": {
+      "label": "語音訊息，{{duration}}",
+      "play": "播放語音訊息",
+      "pause": "暫停語音訊息",
+      "readAloud": "朗讀",
+      "stopReading": "停止朗讀",
+      "speed": "播放速度 {{speed}}×"
+    },
+    "record": {
+      "start": "錄製語音訊息",
+      "recording": "正在錄音…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "傳送語音訊息",
+      "cancel": "捨棄錄音",
+      "holdHint": "放開即傳送 · 上滑鎖定 · 左滑取消",
+      "locked": "錄音已鎖定"
+    },
+    "mode": {
+      "start": "開始語音模式",
+      "title": "語音模式",
+      "end": "結束語音模式",
+      "mute": "麥克風靜音",
+      "unmute": "開啟麥克風",
+      "listen": "點按說話",
+      "stopListening": "停止聆聽",
+      "interrupt": "打斷並說話",
+      "choices": "可選項目",
+      "yes": "是",
+      "no": "否",
+      "handoff": "正在為您轉接真人客服…",
+      "settings": "語音設定",
+      "closeSettings": "關閉設定",
+      "language": "語言",
+      "voice": "聲音",
+      "defaultVoice": "預設聲音",
+      "showHistory": "顯示對話",
+      "hideHistory": "隱藏對話",
+      "history": "對話",
+      "historyEmpty": "還沒有說任何內容。",
+      "you": "你",
+      "assistant": "助理",
+      "holdToTalk": "按住說話",
+      "progress": "第 {{step}} 步，共 {{total}} 步"
+    },
+    "phase": {
+      "idle": "點按說話",
+      "listening": "正在聆聽…",
+      "processing": "正在思考…",
+      "speaking": "正在說話…",
+      "muted": "麥克風已關閉"
+    },
+    "error": {
+      "notAllowed": "麥克風權限遭拒。請在瀏覽器設定中允許。",
+      "unsupported": "你的瀏覽器不支援語音輸入。",
+      "network": "無法連線至語音服務。請檢查網路連線。",
+      "noSpeech": "我沒有聽到聲音。點按重試。",
+      "generic": "語音發生問題。請再試一次。"
+    }
   }
 }

@@ -15,6 +15,7 @@ import type {
 } from "../entities/GenUI";
 import type { ToolCallHandler } from "../entities/ToolCall";
 import type { Conversation } from "../entities/Conversation";
+import type { VoiceSession } from "../entities/Voice";
 import type { ChativaContext } from "../../application/ChativaContext";
 
 export type MessageHandler = (message: IncomingMessage) => void;
@@ -59,6 +60,19 @@ export interface ConnectorCapabilities {
   regenerate?: boolean;
   /** Edit and re-send the latest user message (`IConnector.editMessage`). */
   editMessage?: boolean;
+  /** Record and send voice messages (`IConnector.sendAudio`). */
+  voiceMessage?: boolean;
+  /**
+   * Speech-to-text dictation into the input. Opt-in: the dictation button
+   * shows only when a connector announces `dictation: true` (the text is sent
+   * as a normal message, so no method is needed).
+   */
+  dictation?: boolean;
+  /**
+   * Voice conversation mode. `true` turns it on even for a connector without
+   * `startVoiceSession` (the backend then sees voice turns as plain text).
+   */
+  voiceMode?: boolean;
 }
 export type CapabilitiesHandler = (capabilities: ConnectorCapabilities) => void;
 
@@ -142,6 +156,38 @@ export interface IConnector {
    * judged by their static support alone.
    */
   onCapabilities?(callback: CapabilitiesHandler): void;
+
+  /**
+   * Optional: send a recorded voice message. `message` has `type: "audio"` and
+   * `data: { mimeType, durationMs }`; its `id` is the bubble's id, so
+   * `onMessageStatus` updates apply to it.
+   *
+   * Implementing it shows the microphone button in the input (unless
+   * `onCapabilities` reports `voiceMessage: false` or `theme.voice.messages`
+   * is `false`).
+   */
+  sendAudio?(audio: Blob, message: OutgoingMessage): Promise<void>;
+
+  /**
+   * Optional: register a callback for transcripts the server produces after a
+   * voice message was sent (server-side speech-to-text). Call it with the
+   * voice message's id; the transcript appears under the player.
+   */
+  onAudioTranscript?(callback: (messageId: string, transcript: string) => void): void;
+
+  /**
+   * Optional: the user entered voice mode. Forward `session.tools` to the
+   * backend and call `session.invokeTool()` when it invokes one. The user's
+   * speech arrives as ordinary `sendMessage` calls with
+   * `data.inputMode === "voice"`; replies are read aloud by the client.
+   *
+   * Implementing it shows the voice-mode button (unless `onCapabilities`
+   * reports `voiceMode: false` or `theme.voice.mode` is `false`).
+   */
+  startVoiceSession?(session: VoiceSession): Promise<void> | void;
+
+  /** Optional: the user left voice mode. Withdraw the voice tools. */
+  endVoiceSession?(): Promise<void> | void;
 
   /** Optional: upload a file to the backend. */
   sendFile?(file: File, metadata?: Record<string, unknown>): Promise<void>;

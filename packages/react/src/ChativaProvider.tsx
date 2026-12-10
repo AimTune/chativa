@@ -9,6 +9,7 @@ import {
   type IExtension,
   type DeepPartial,
   type ThemeConfig,
+  type VoiceConfig,
 } from "@chativa/core";
 import { resolveConnectorName } from "./internal/resolveConnector";
 
@@ -19,6 +20,11 @@ export interface ChativaProviderProps {
   extensions?: IExtension[];
   /** Theme overrides, deep-merged over the default theme. Reactive — updates re-apply. */
   theme?: DeepPartial<ThemeConfig>;
+  /**
+   * Voice settings (microphone button, voice mode, read-aloud, speech
+   * language, …) — shorthand for `theme.voice`, merged over it. Reactive.
+   */
+  voice?: VoiceConfig;
   /** Initial locale override (e.g. `"tr"`, `"en"`), skipping browser detection. */
   locale?: string;
   /** Flat i18n translation overrides, applied to every registered language — see `ChativaSettings.i18n` in `@chativa/core` for the full per-language format. */
@@ -41,6 +47,7 @@ export function ChativaProvider({
   connector,
   extensions,
   theme,
+  voice,
   locale,
   i18n,
   children,
@@ -61,6 +68,12 @@ export function ChativaProvider({
   React.useEffect(() => {
     if (theme) chatStore.getState().setTheme(theme);
   }, [theme]);
+
+  // Declared after the theme effect so it runs after it: the `voice` prop
+  // wins over `theme.voice` when both are given.
+  React.useEffect(() => {
+    if (voice) chatStore.getState().setTheme({ voice });
+  }, [voice]);
 
   React.useEffect(() => {
     if (!locale) return;

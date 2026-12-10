@@ -11,7 +11,16 @@ import type {
   ToolCall,
 } from "@chativa/core";
 import { buildBootstrapHtml, type BuildBootstrapHtmlOptions } from "./bridge/bootstrapHtml";
-import type { BridgeOutMessage, ChativaConnectorSpec, GenUIComponentSummary } from "./bridge/types";
+import { sendToChativaWebView } from "./bridge/postMessage";
+import type {
+  BridgeOutMessage,
+  ChativaConnectorSpec,
+  GenUIComponentSummary,
+  SpeechBridgeInMessage,
+} from "./bridge/types";
+import { requestMicrophonePermission } from "./permissions";
+import { handleSpeechMessage, provideSpeechVoices } from "./speech/handleSpeechMessage";
+import type { ChativaSpeechBridge } from "./speech/types";
 
 // `react-native-webview`'s default export is `class WebView<P = undefined>
 // extends Component<WebViewProps & P>` — used bare (no type argument),
@@ -31,6 +40,36 @@ export interface ChativaWebViewProps {
   /** Pin exact versions per package instead of `@latest`. */
   versions?: BuildBootstrapHtmlOptions["versions"];
   style?: StyleProp<ViewStyle>;
+
+  /**
+   * Enable the widget's microphone features (voice messages, and voice mode /
+   * dictation through the WebView's own speech recognition). Sets the WebView
+   * props microphone capture and audio playback need
+   * (`mediaCapturePermissionGrantType="grant"`, `allowsInlineMediaPlayback`,
+   * `mediaPlaybackRequiresUserAction={false}`). Requires the native setup in
+   * the README (Android `RECORD_AUDIO`, iOS `NSMicrophoneUsageDescription`).
+   * Default `false`: the microphone features are switched off in the theme so
+   * the page never opens the microphone — except voice mode / dictation backed
+   * by a native `speechBridge.recognizer`, which doesn't use the WebView's mic.
+   * Read at mount.
+   */
+  voice?: boolean;
+  /**
+   * With `voice`, ask for the Android `RECORD_AUDIO` runtime permission as soon
+   * as the page is ready instead of on the first microphone tap. No-op on iOS.
+   * Default `false`.
+   */
+  requestMicrophoneOnLoad?: boolean;
+  /** Result of the `requestMicrophoneOnLoad` request. */
+  onMicrophonePermission?: (granted: boolean) => void;
+  /**
+   * Native speech recognition and/or synthesis (e.g. wrapping
+   * `@react-native-voice/voice` / `expo-speech`) that replaces the WebView's
+   * Web Speech providers — needed for voice mode and dictation on Android,
+   * whose System WebView has no `SpeechRecognition`. Which providers are
+   * present is read at mount; the objects themselves may change later.
+   */
+  speechBridge?: ChativaSpeechBridge;
 
   /** The bootstrap page finished loading and the bridge is wired up. */
   onReady?: () => void;
@@ -89,6 +128,10 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
     cdnBaseUrl,
     versions,
     style,
+    voice = false,
+    requestMicrophoneOnLoad = false,
+    onMicrophonePermission,
+    speechBridge,
     onReady,
     onMessage,
     onMessageSent,
@@ -111,7 +154,34 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
   // scratch). For a live theme update after mount, use
   // `sendToChativaWebView(ref, { type: "set_theme", payload })` instead.
   const html = React.useMemo(
-    () => buildBootstrapHtml({ settings: { connector, theme, locale, i18n }, cdnBaseUrl, versions }),
+    () =>
+      buildBootstrapHtml({
+        settings: { connector, theme, locale, i18n },
+        cdnBaseUrl,
+        versions,
+        voice,
+        nativeSpeech: { recognizer: !!speechBridge?.recognizer, synthesizer: !!speechBridge?.synthesizer },
+      }),
+    [],
+  );
+
+  // Our own handle on the WebView (speech replies are injected through it),
+  // forwarded to the consumer's ref as well.
+  const webViewRef = React.useRef<RNWebView | null>(null);
+  const setWebViewRef = React.useCallback(
+    (instance: RNWebView | null) => {
+      webViewRef.current = instance;
+      if (typeof ref === "function") ref(instance);
+      else if (ref) ref.current = instance;
+    },
+    [ref],
+  );
+
+  // Latest bridge object, so speech requests reach it even if the app passes a new one.
+  const speechBridgeRef = React.useRef(speechBridge);
+  speechBridgeRef.current = speechBridge;
+  const sendSpeech = React.useCallback(
+    (message: SpeechBridgeInMessage) => sendToChativaWebView(webViewRef, message),
     [],
   );
 
@@ -126,6 +196,10 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
       switch (data.type) {
         case "ready":
           onReady?.();
+          if (voice && requestMicrophoneOnLoad) {
+            void requestMicrophonePermission().then((granted) => onMicrophonePermission?.(granted));
+          }
+          provideSpeechVoices(speechBridgeRef.current, sendSpeech);
           break;
         case "message_received":
           onMessage?.(data.payload);
@@ -165,6 +239,13 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
         case "error":
           onError?.(data.payload.message);
           break;
+        case "speech_recognition_start":
+        case "speech_recognition_stop":
+        case "speech_recognition_abort":
+        case "speech_synthesis_speak":
+        case "speech_synthesis_cancel":
+          handleSpeechMessage(data, speechBridgeRef.current, sendSpeech);
+          break;
       }
     },
     [
@@ -182,12 +263,16 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
       onToolCallUpdated,
       onAuthError,
       onError,
+      voice,
+      requestMicrophoneOnLoad,
+      onMicrophonePermission,
+      sendSpeech,
     ],
   );
 
   return (
     <WebView
-      ref={ref}
+      ref={setWebViewRef}
       source={{ html }}
       onMessage={handleMessage}
       style={style}
@@ -197,6 +282,16 @@ export const ChativaWebView = React.forwardRef<RNWebView, ChativaWebViewProps>(f
       // The bootstrap page loads its scripts from a CDN — needed unless the
       // consumer overrides `cdnBaseUrl` to point at bundled local assets.
       mixedContentMode="always"
+      {...(voice
+        ? {
+            // iOS 15+: grant the page's getUserMedia without WKWebView's own
+            // per-load prompt — the OS microphone permission still applies.
+            mediaCapturePermissionGrantType: "grant" as const,
+            allowsInlineMediaPlayback: true,
+            // Spoken replies start without a tap (voice mode reads answers aloud).
+            mediaPlaybackRequiresUserAction: false,
+          }
+        : {})}
     />
   );
 });

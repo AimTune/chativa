@@ -170,7 +170,89 @@ export type IconName =
     | "emoji"
     | "attach"
     | "maximizeFullscreen"
-    | "minimizeFullscreen";
+    | "minimizeFullscreen"
+    | "microphone"
+    | "voiceMode"
+    | "dictation"
+    | "readAloud";
+
+/** The character shown in the voice-mode screen (top end by default). */
+export interface VoiceCharacterConfig {
+    /** Display name, e.g. "Ava". */
+    name?: string;
+    /** Second line, e.g. "Support assistant". */
+    subtitle?: string;
+    /** Avatar image URL. */
+    avatar?: string;
+}
+
+/**
+ * Voice messages and voice conversation mode.
+ *
+ * Each feature shows only when the active connector supports it
+ * (`IConnector.sendAudio` / `IConnector.startVoiceSession`, narrowed by
+ * `onCapabilities`) and the browser can record / recognise speech. These
+ * switches can only turn a supported feature off, never force it on.
+ */
+export interface VoiceConfig {
+    /** Microphone button that records and sends voice messages. Default: `true`. */
+    messages?: boolean;
+    /** Voice conversation mode button and screen. Default: `true`. */
+    mode?: boolean;
+    /**
+     * Speech-to-text button that types what the user says into the input.
+     * Off unless the connector opts in (`onCapabilities` → `dictation: true`);
+     * this switch can then turn it off. Default: `true`.
+     */
+    dictation?: boolean;
+    /** BCP-47 language for recognition and speech. Default: the active UI locale. */
+    lang?: string;
+    /** Speaking rate (0.5–2). Default: `1`. */
+    rate?: number;
+    /** Speaking pitch (0–2). Default: `1`. */
+    pitch?: number;
+    /** Synthesizer voice name (e.g. a `SpeechSynthesisVoice.name`). */
+    voiceName?: string;
+    /** Longest voice message in seconds; recording stops there. Default: `120`. */
+    maxRecordingSeconds?: number;
+    /** Re-open the microphone after each spoken reply. Default: `true`. */
+    autoListen?: boolean;
+    /** Read choices (quick replies, buttons) aloud as well as showing them. Default: `true`. */
+    speakChoices?: boolean;
+    /** Show the assistant's words as captions. Default: `true`. */
+    showCaptions?: boolean;
+    /** Show what the user is saying while they speak. Default: `true`. */
+    showTranscript?: boolean;
+    /** Send the voice-mode accessibility tools to the connector. Default: `true`. */
+    sendTools?: boolean;
+    /** Character shown in the voice-mode screen. */
+    character?: VoiceCharacterConfig;
+    /**
+     * "Read aloud" action on bot messages in the text chat (text-to-speech).
+     * Needs only a speech synthesizer, no connector support. Default: `false`.
+     */
+    readAloud?: boolean;
+    /**
+     * How the microphone opens in voice mode: `"auto"` re-opens it after every
+     * reply (hands-free); `"push"` is push-to-talk — hold the orb or Space.
+     * Default: `"auto"`.
+     */
+    listenMode?: "auto" | "push";
+    /**
+     * Keep listening while the assistant speaks and stop it as soon as the user
+     * talks over it. Works best with headphones or echo cancellation — on a
+     * laptop speaker the assistant can interrupt itself. Default: `false`.
+     */
+    bargeIn?: boolean;
+    /** Languages offered in the voice-mode settings (BCP-47). Default: only the active one. */
+    languages?: string[];
+    /** Settings button (language, voice) on the voice screen. Default: `true`. */
+    showSettings?: boolean;
+    /** "Show conversation" drawer with the recent turns on the voice screen. Default: `true`. */
+    showHistory?: boolean;
+    /** Animate the orb with the live microphone level. Default: `true`. */
+    visualizer?: boolean;
+}
 
 export type IconsConfig = Partial<Record<IconName, string>>;
 
@@ -220,6 +302,8 @@ export interface ThemeConfig {
     icons?: IconsConfig;
     /** Per-message action bar (copy, regenerate, edit). See `MessageActionsConfig`. */
     messageActions?: MessageActionsConfig;
+    /** Voice messages and voice conversation mode. See `VoiceConfig`. */
+    voice?: VoiceConfig;
 }
 
 export const DEFAULT_THEME: ThemeConfig = {
@@ -305,6 +389,21 @@ export function mergeTheme(
                 ? {
                       ...(base.messageActions ?? {}),
                       ...(overrides.messageActions ?? {}),
+                  }
+                : undefined,
+        voice:
+            base.voice || overrides.voice
+                ? {
+                      ...(base.voice ?? {}),
+                      ...(overrides.voice ?? {}),
+                      ...(base.voice?.character || overrides.voice?.character
+                          ? {
+                                character: {
+                                    ...(base.voice?.character ?? {}),
+                                    ...(overrides.voice?.character ?? {}),
+                                },
+                            }
+                          : {}),
                   }
                 : undefined,
         icons:

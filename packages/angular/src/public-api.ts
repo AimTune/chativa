@@ -9,7 +9,7 @@ export { GenUIMessageComponent } from "./genui-message.component";
 export type { GenUISendEventDetail } from "./genui-message.component";
 
 export { ChativaService } from "./chativa.service";
-export type { ChativaConfig } from "./chativa.service";
+export type { ChativaConfig, ChativaVoiceActions } from "./chativa.service";
 
 export { provideChativa, CHATIVA_CONFIG } from "./provide-chativa";
 export { ChativaModule } from "./chativa.module";
@@ -40,4 +40,13 @@ export type {
   EventBusEventName,
   EventBusPayloadMap,
   GenUIEventOptions,
+  VoiceConfig,
+  VoiceCharacterConfig,
+  VoiceModeState,
+  VoicePhase,
+  VoiceChoice,
+  VoiceCharacter,
+  VoiceCard,
+  VoiceProgress,
+  VoiceBannerTone,
 } from "@chativa/core";

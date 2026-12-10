@@ -48,6 +48,9 @@ All optional methods are feature-detected at runtime. A capability is "advertise
 | Regenerate reply | `regenerate` | ✅ |   |   |   | ✅¹ | ✅¹ |   |   |
 | Edit and resend | `editMessage` | ✅ |   |   |   | ✅¹ | ✅¹ |   |   |
 | Server-controlled action permissions | `onCapabilities` | ✅ |   |   |   | ✅ | ✅ |   |   |
+| Voice messages | `sendAudio` | ✅ |   |   |   |   |   |   |   |
+| Speech-to-text dictation | `onCapabilities` → `dictation: true` | ✅ |   |   |   |   |   |   |   |
+| Voice mode | `startVoiceSession` / `endVoiceSession` | ✅ |   |   |   |   |   |   |   |
 | End-of-conversation survey | `sendSurvey` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅² | ✅ | ✅ |
 | Tool calls | `onToolCall` | ✅ | ✅ | ✅ |   | ✅ | ✅ | ✅ | ✅ |
 | GenUI streaming | `onGenUIChunk` | ✅ | ✅ | ✅ |   | ✅ | ✅ | ✅ | ✅ |
@@ -56,6 +59,8 @@ All optional methods are feature-detected at runtime. A capability is "advertise
 | Multi-conversation | `listConversations` & co | ✅ |   |   |   |   | ✅ |   |   |
 
 > Empty cells are connectors that simply don't implement the method — the corresponding UI feature degrades gracefully (e.g. the file upload button hides itself when `sendFile` is missing).
+>
+> The three voice features are off for every connector except Dummy until it implements them. See [Voice → Implementing voice in a connector](../voice.md#implementing-voice-in-a-connector).
 >
 > ¹ Only once the server's `welcome` frame advertises them (Converger relays the bot's flags). See [mekik → Regenerate and edit](./mekik.md#regenerate-and-edit). Connectors without regenerate / edit can emulate them with [`messageActions.fallback`](../message-actions.md#fallback).
 >

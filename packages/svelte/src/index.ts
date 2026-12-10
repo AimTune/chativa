@@ -11,8 +11,15 @@ export type {
   GenUIMessageProps,
 } from "./types.js";
 
-export { chatState, messageState, messages, toReadable } from "./stores.js";
-export type { ZustandLikeStore } from "./stores.js";
+export {
+  chatState,
+  messageState,
+  messages,
+  toReadable,
+  chativaVoice,
+  readAloudMessageId,
+} from "./stores.js";
+export type { ZustandLikeStore, ChativaVoiceStore, ChativaVoiceActions } from "./stores.js";
 
 export { registerChativa } from "./registerChativa.js";
 export { onChativaEvent } from "./events.js";
@@ -45,4 +52,13 @@ export type {
   ChatStoreState,
   MessageStoreState,
   StoredMessage,
+  VoiceConfig,
+  VoiceCharacterConfig,
+  VoiceModeState,
+  VoicePhase,
+  VoiceChoice,
+  VoiceCharacter,
+  VoiceCard,
+  VoiceProgress,
+  VoiceBannerTone,
 } from "@chativa/core";

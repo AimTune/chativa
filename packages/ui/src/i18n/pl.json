@@ -109,5 +109,71 @@
     "summary_other": "{{count}} operacji",
     "failed": "Nieudane: {{count}}",
     "ariaToggle": "Pokaż lub ukryj szczegóły wywołań narzędzi"
+  },
+  "voice": {
+    "choicesSpoken": "Opcje: {{choices}}.",
+    "dictation": {
+      "start": "Dyktuj (mowa na tekst)",
+      "stop": "Zatrzymaj dyktowanie",
+      "listening": "Słucham… mów teraz"
+    },
+    "message": {
+      "label": "Wiadomość głosowa, {{duration}}",
+      "play": "Odtwórz wiadomość głosową",
+      "pause": "Wstrzymaj wiadomość głosową",
+      "readAloud": "Czytaj na głos",
+      "stopReading": "Zatrzymaj czytanie",
+      "speed": "Prędkość odtwarzania {{speed}}×"
+    },
+    "record": {
+      "start": "Nagraj wiadomość głosową",
+      "recording": "Nagrywanie…",
+      "elapsed": "{{time}} z {{max}}",
+      "send": "Wyślij wiadomość głosową",
+      "cancel": "Odrzuć nagranie",
+      "holdHint": "Puść, aby wysłać · przesuń w górę, aby zablokować · przesuń w lewo, aby anulować",
+      "locked": "Nagrywanie zablokowane"
+    },
+    "mode": {
+      "start": "Włącz tryb głosowy",
+      "title": "Tryb głosowy",
+      "end": "Zakończ tryb głosowy",
+      "mute": "Wycisz mikrofon",
+      "unmute": "Włącz mikrofon",
+      "listen": "Dotknij, aby mówić",
+      "stopListening": "Przestań słuchać",
+      "interrupt": "Przerwij i mów",
+      "choices": "Opcje wyboru",
+      "yes": "Tak",
+      "no": "Nie",
+      "handoff": "Łączę Cię z konsultantem…",
+      "settings": "Ustawienia głosu",
+      "closeSettings": "Zamknij ustawienia",
+      "language": "Język",
+      "voice": "Głos",
+      "defaultVoice": "Domyślny głos",
+      "showHistory": "Pokaż rozmowę",
+      "hideHistory": "Ukryj rozmowę",
+      "history": "Rozmowa",
+      "historyEmpty": "Nic jeszcze nie powiedziano.",
+      "you": "Ty",
+      "assistant": "Asystent",
+      "holdToTalk": "Przytrzymaj, aby mówić",
+      "progress": "Krok {{step}} z {{total}}"
+    },
+    "phase": {
+      "idle": "Dotknij, aby mówić",
+      "listening": "Słucham…",
+      "processing": "Myślę…",
+      "speaking": "Mówię…",
+      "muted": "Mikrofon wyłączony"
+    },
+    "error": {
+      "notAllowed": "Odmówiono dostępu do mikrofonu. Zezwól na niego w ustawieniach przeglądarki.",
+      "unsupported": "Twoja przeglądarka nie obsługuje wprowadzania głosowego.",
+      "network": "Usługa głosowa jest niedostępna. Sprawdź połączenie.",
+      "noSpeech": "Nic nie usłyszałem. Dotknij, aby spróbować ponownie.",
+      "generic": "Wystąpił problem z głosem. Spróbuj ponownie."
+    }
   }
 }

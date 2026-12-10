@@ -28,11 +28,38 @@ Schema: [`schemas/connectors/dummy.schema.json`](https://github.com/AimTune/chat
 | `replyDelay` | `500` | Milliseconds before the echo reply is returned after a message is sent. |
 | `connectDelay` | `2000` | Milliseconds to wait before `connect()` resolves — simulates a real handshake. Set to `0` in tests. |
 | `rules` | `[]` | Declarative response rules (`DummyRule[]`) — see [Scripted rules](#scripted-rules). |
-| `capabilities` | `{}` | Simulated server permissions for the [message actions](../message-actions.md), e.g. `{ regenerate: false }`. Change them at runtime with `connector.setCapabilities({...})`. |
+| `capabilities` | `{}` | Simulated server permissions (`ConnectorCapabilities`) for the [message actions](../message-actions.md) and [voice](#voice) features: `regenerate`, `editMessage`, `voiceMessage`, `voiceMode`, `dictation`, e.g. `{ regenerate: false }`. `false` hides the feature; omit a field to allow it. Change them at runtime with `connector.setCapabilities({...})`. |
 
 The dummy implements `regenerate()` (replays your last message, or before you have typed anything the last user message of the loaded history; the echo reads `Echo (regenerated): …`) and `editMessage()` (answers the edited text), so the sandbox shows both buttons.
 
 The options object is exported as the `DummyConnectorOptions` type.
+
+## Voice
+
+The dummy implements every [voice](../voice.md) feature, so the sandbox shows all of them:
+
+- **`sendAudio()`**: logs the recording, marks your voice message **read** and, after `replyDelay`, replies with the same recording as a bot `audio` message whose transcript reads `Echo of your 1.4 s voice message.`
+- **`onAudioTranscript()`**: about 600 ms after that reply, it sends a server-side transcript for your own recording, `(dummy transcript of your 1.4 s recording)`, which appears under your voice message.
+- **Dictation**: `onCapabilities` announces `dictation: true` (dictation is opt-in, and the dummy opts in) unless `capabilities.dictation` is `false`.
+- **`startVoiceSession()` / `endVoiceSession()`**: the dummy plays the backend itself. It sets the character to "Ava" with `voice_set_character`, greets you, and answers spoken turns (`data.inputMode === "voice"`) through the voice tools. It also counts turns into `voice_set_context` as `{ turn }`.
+
+| Say (in voice mode) | Reply |
+|---|---|
+| "options", "choice" or "menu" | `voice_show_choices` with Pizza, Burger and Salad. With `theme.voice.sendTools: false`, a text message with the same quick-reply chips instead. |
+| "pick" | `voice_show_choices` with `waitForChoice: true` (Small, Medium, Large), then says which size the tool returned. |
+| "quick" | A text message with Yes / No / Maybe quick-reply chips. |
+| "order" | `voice_set_progress` (step 2 of 3, "Review your order") and `voice_show_card` with an order summary, then asks you to say "confirm". |
+| "confirm" | `voice_confirm` "Shall I place the order?". Yes sets the progress to step 3 and shows a `success` banner for 4 seconds; no runs `voice_clear` on the card and progress; anything else is reported back. |
+| "date" | `voice_show_component` with `genui-date-picker` and `waitForEvent: true`, then clears it and says the date the tool returned. Needs `@chativa/genui` on the page. |
+| "rate" | `voice_show_component` with `genui-rating`. The rating arrives through `receiveComponentEvent("voice", "rating_submit", …)`, and the dummy clears the component and thanks you. |
+| "code" | `voice_show_caption` with `ORDER-4821`, plus a spoken sentence. |
+| "banner" | `voice_show_banner` "Searching flights…" (`info`, 4 seconds). |
+| "agent", "human" or "person" | `voice_handoff` with a spoken message. Voice mode closes, and a dummy agent, Sam, answers in the text chat a few seconds later. |
+| "clear" | `voice_clear` with no targets. |
+| "bye" or "goodbye" | "Goodbye! Closing voice mode.", then `voice_end_session` a few seconds later. |
+| anything else | `You said: …` |
+
+Matching [rules](#scripted-rules) still take precedence over these replies. The open session is readable through the `voiceSession` getter (`null` outside voice mode), which is handy in tests: `connector.voiceSession?.invokeTool(...)`.
 
 ## Scripted rules
 
