@@ -457,6 +457,20 @@ class ChatMessageList extends LitElement {
   private _prevIsLoadingHistory = false;
   /** scrollHeight captured just before history load starts. */
   private _scrollHeightBeforeHistory = 0;
+  /**
+   * False until the list has been pinned to the bottom once. The first pin
+   * (widget opened with history, or the first batch of messages) must not use
+   * the list's CSS smooth scrolling, which would crawl through the whole
+   * history from the top.
+   */
+  private _initialPinDone = false;
+  /** True while the short first-open glide runs; scroll events are ignored meanwhile. */
+  private _gliding = false;
+  /** Set when the user takes over (wheel, touch, key, load-more); the glide stops where it is. */
+  private _glideCancelled = false;
+  private _cancelGlide = () => {
+    if (this._gliding) this._glideCancelled = true;
+  };
 
   private get _list(): Element | null {
     return this.shadowRoot?.querySelector(".list") ?? null;
@@ -479,13 +493,15 @@ class ChatMessageList extends LitElement {
     this._unsubscribeMessages?.();
     this._unsubscribeChatStore?.();
     i18next.off("languageChanged", this._onLangChange);
-    this._list?.removeEventListener("scroll", this._onScroll);
+    const list = this._list;
+    list?.removeEventListener("scroll", this._onScroll);
+    for (const type of ["wheel", "touchstart", "keydown"]) list?.removeEventListener(type, this._cancelGlide);
     super.disconnectedCallback();
   }
 
   private _onScroll = () => {
     const list = this._list;
-    if (!list) return;
+    if (!list || this._gliding) return;
     const threshold = 60;
     this._isAtBottom =
       list.scrollTop + list.clientHeight >= list.scrollHeight - threshold;
@@ -496,7 +512,9 @@ class ChatMessageList extends LitElement {
   };
 
   firstUpdated() {
-    this._list?.addEventListener("scroll", this._onScroll, { passive: true });
+    const list = this._list;
+    list?.addEventListener("scroll", this._onScroll, { passive: true });
+    for (const type of ["wheel", "touchstart", "keydown"]) list?.addEventListener(type, this._cancelGlide, { passive: true });
   }
 
   updated() {
@@ -546,6 +564,7 @@ class ChatMessageList extends LitElement {
       const hadPill = this._hasNewMessages;
       this._hasNewMessages = false;
       this._isAtBottom = true;
+      this._initialPinDone = false;
       if (hadPill) this.requestUpdate();
       return;
     }
@@ -572,10 +591,69 @@ class ChatMessageList extends LitElement {
 
   private _pinToBottom() {
     requestAnimationFrame(() => {
-      if (!this._isAtBottom) return;
-      const list = this._list;
-      if (list) list.scrollTop = list.scrollHeight;
+      if (!this._isAtBottom || this._gliding) return;
+      const list = this._list as HTMLElement | null;
+      if (!list) return;
+      if (!this._initialPinDone) {
+        this._initialPinDone = true;
+        this._glideToBottom(list);
+        return;
+      }
+      list.scrollTop = list.scrollHeight;
     });
+  }
+
+  /**
+   * First pin: jump to one screen above the bottom, then glide the last screen
+   * in ~250 ms. Long histories no longer crawl from the top, and the opening
+   * still shows a short, smooth motion. Reduced motion → instant jump.
+   */
+  private _glideToBottom(list: HTMLElement) {
+    const previousBehavior = list.style.scrollBehavior;
+    list.style.scrollBehavior = "auto"; // each step must land instantly
+    const bottom = () => Math.max(0, list.scrollHeight - list.clientHeight);
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const finish = () => {
+      list.scrollTop = list.scrollHeight;
+      list.style.scrollBehavior = previousBehavior;
+      this._gliding = false;
+      this._isAtBottom = true;
+    };
+    // The user took over: stop where we are and let the scroll handler decide.
+    const abort = () => {
+      list.style.scrollBehavior = previousBehavior;
+      this._gliding = false;
+      this._glideCancelled = false;
+      this._onScroll();
+    };
+
+    const distance = bottom() - list.scrollTop;
+    if (reduceMotion || distance <= 0) {
+      finish();
+      return;
+    }
+
+    this._gliding = true;
+    this._glideCancelled = false;
+    const glide = Math.min(distance, list.clientHeight);
+    list.scrollTop = bottom() - glide;
+    const duration = 250;
+    let start: number | null = null;
+    const step = (now: number) => {
+      if (!this.isConnected) return finish();
+      if (this._glideCancelled) return abort();
+      start ??= now;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      // Re-read the target each frame: images and GenUI may still grow the list.
+      list.scrollTop = bottom() - glide * (1 - eased);
+      if (t < 1) requestAnimationFrame(step);
+      else finish();
+    };
+    requestAnimationFrame(step);
   }
 
   private _scrollToBottom() {
@@ -594,6 +672,7 @@ class ChatMessageList extends LitElement {
   }
 
   private _loadHistory() {
+    this._cancelGlide();
     // Capture scrollHeight now; updated() will apply the delta after data loads
     this._scrollHeightBeforeHistory = this._list?.scrollHeight ?? 0;
     this.dispatchEvent(
