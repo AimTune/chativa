@@ -51,7 +51,9 @@ concurrency:
 jobs:
   showcase:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright needs a supported distro, and a fixed image keeps fonts
+    # and rendering identical between releases, so comparisons stay meaningful.
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
       BRANCH: usta-showcase
