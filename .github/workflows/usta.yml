@@ -64,6 +64,9 @@ jobs:
       - name: Self-test
         run: node --test scripts/usta/docs-drift.test.mjs
 
+      - name: Docs media blocks are in sync with the showcase scenarios
+        run: node scripts/usta/showcase/docs-media.mjs --check
+
       - name: Check docs drift
         id: check
         shell: bash

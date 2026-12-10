@@ -1482,7 +1482,7 @@ export class DummyConnector implements IConnector {
         await this._voiceTool("voice_show_card", {
           title: "Order #4821",
           subtitle: "Pizza Margherita · Large",
-          image: "https://picsum.photos/seed/chativa-pizza/320/180",
+          image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=320&h=180&fit=crop&q=80",
           imageAlt: "A pizza",
           fields: [
             { label: "Delivery", value: "25–35 min" },

@@ -12,8 +12,9 @@
 #   - Claude Code compares every recaptured image with the previous release and
 #     looks for broken layout, overflowing text, empty components, errors.
 #   - Media is committed to the `usta-showcase` branch under <tag>/ and latest/
-#     (README.md shows latest/), and a gallery grouped by feature tag is added
-#     to the GitHub release notes. Problems open an issue.
+#     (README.md and the web docs show latest/). The GitHub release notes get
+#     only the features this release changed; nothing visual changed → no
+#     section. Problems open an issue.
 #
 # Pull requests that touch the scenarios or sandbox components get the same
 # capture + review as a dry run (artifact only, nothing is published). The
@@ -238,18 +239,24 @@ jobs:
           git commit -qm "showcase: $tag [usta]" || { echo "No media changes"; exit 0; }
           git push -q origin "HEAD:refs/heads/$BRANCH"
 
-      - name: Add the gallery to the release notes
+      - name: Add what changed visually to the release notes
         if: github.event_name != 'pull_request'
         continue-on-error: true # a tag without a GitHub release yet
         shell: bash
         run: |
           tag="${{ steps.tag.outputs.tag }}"
+          # Only features this release changed (RELEASE_NOTES.md is empty when
+          # nothing changed visually; the full set stays on the media branch).
+          if [ ! -s out/RELEASE_NOTES.md ]; then
+            echo "No visual changes in $tag; release notes left as they are." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh release view "$tag" --json body --jq .body > "$RUNNER_TEMP/notes.md"
           # Replace an earlier Usta section instead of appending a second one.
           node -e "
             const fs = require('fs');
             const body = fs.readFileSync('$RUNNER_TEMP/notes.md', 'utf8').split('<!-- usta:showcase -->')[0].trimEnd();
-            fs.writeFileSync('$RUNNER_TEMP/notes.md', body + '\n\n<!-- usta:showcase -->\n' + fs.readFileSync('out/GALLERY.md', 'utf8'));
+            fs.writeFileSync('$RUNNER_TEMP/notes.md', body + '\n\n<!-- usta:showcase -->\n' + fs.readFileSync('out/RELEASE_NOTES.md', 'utf8'));
           "
           gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
 

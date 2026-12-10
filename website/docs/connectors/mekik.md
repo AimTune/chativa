@@ -235,6 +235,16 @@ Authentication in mekik is **connection-time only** — it decides who may open 
 
 ## Human-in-the-loop
 
+{/* usta:media hitl */}
+An interrupt that mounts the sandbox's `approval-form` component: the run waits until the user answers.
+
+| Example | Preview |
+|---|---|
+| Approval request | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/approval-form.desktop.png" width="300" alt="Approval request (human in the loop)" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
+
 When a run needs an answer, mekik sends a `text` frame carrying `actions`. The connector maps it to Chativa's native `quick-reply` type, so the chips render without a custom component; tapping one sends the value back as the user's answer, which resumes the interrupted run:
 
 ```json

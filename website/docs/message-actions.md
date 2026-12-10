@@ -260,6 +260,14 @@ These events bubble out of `<chat-iva>` and `<agent-panel>` and are `composed`:
 
 ## Tool-call cards
 
+{/* usta:media tool-calls */}
+| Example | Preview |
+|---|---|
+| Multi-step tool calls | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/tool-calls.gif" width="300" alt="Tool calls (multi-step)" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
+
 When a reply carries a tool-call trace (from `IConnector.onToolCall`), each call expands into a card with **Parameters**, **Result** or **Error** sections. Every section has a small **Copy** button at the end of its heading:
 
 - Parameters and Result are copied as the pretty-printed JSON the card shows (a string result is copied as is).

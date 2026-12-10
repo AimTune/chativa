@@ -24,6 +24,21 @@ dependency. Both paths reach the same registry — `@chativa/ui` does not carry
 its own copy of the GenUI components.
 :::
 
+{/* usta:media genui-custom */}
+## What custom components look like
+
+Components from the sandbox (`apps/sandbox/src/components/`), streamed by the dummy connector. Each one is an ordinary Web Component registered with `GenUIRegistry.register()`.
+
+| Component | Preview |
+|---|---|
+| Order card | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/custom-order-card.desktop.png" width="300" alt="Your own component: order card" /> |
+| Data table | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/custom-data-table.desktop.png" width="300" alt="Your own component: data table" /> |
+| Weather widget (streamed) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-weather.gif" width="300" alt="Generative UI: streamed weather widget" /> |
+| Appointment form | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-form.desktop.png" width="300" alt="Generative UI: appointment form" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
+
 ## 1. Extend `GenUIElement`
 
 `GenUIElement` extends `ChativaElement` (i18n + auto re-render on locale switch) and implements the whole `GenUIComponentAPI` with working defaults. You call `this.sendEvent(...)` / `this.listenEvent(...)` / `this.tFn(...)` directly — no optional chaining, no injected-property boilerplate.

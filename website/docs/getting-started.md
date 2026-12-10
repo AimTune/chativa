@@ -320,3 +320,4 @@ You registered your real connector but never called `chatStore.getState().setCon
 - [**Theming**](./theming.md) — three layers: CSS variables → JSON → fluent builder.
 - [**Custom message type**](./message-types/custom.md) — render any payload your backend sends.
 - [**Generative UI**](./genui/overview.md) — stream LitElement components inline.
+- [**Voice**](./voice.md) — voice messages, dictation, read aloud and hands-free voice mode.

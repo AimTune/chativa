@@ -9,6 +9,7 @@ import { WeatherCard } from "./components/WeatherCard";
 import { ApprovalForm } from "./components/ApprovalForm";
 import type { LinkMetadata } from "@chativa/ui";
 import { bindDummyDemoHooks, getDummyOptions } from "./sandbox/connectorSwap";
+import { bindScriptedSpeechHooks } from "./sandbox/scriptedSpeech";
 import { registerSandboxMessageActions } from "./sandbox/messageActions";
 
 // Register connector BEFORE UI loads so connectedCallback can find it
@@ -89,6 +90,9 @@ const metadataFetcher = async (url: string): Promise<LinkMetadata> => {
 // Re-bound by `swapConnector` whenever the Connector or Rules tab rebuilds
 // the dummy, so the buttons always target the live instance.
 bindDummyDemoHooks(connector);
+
+// Scripted speech for headless captures (window.chativaVoice); inactive until install() is called.
+bindScriptedSpeechHooks();
 
 // Expose metadata fetcher for link preview cards
 (window as unknown as Record<string, unknown>).chativaMetadataFetcher = metadataFetcher;

@@ -1,0 +1,127 @@
+# Usta auto-release — every relevant change on main is released automatically.
+#
+# After a push to main settles (5 minutes without another push, so merging a
+# few PRs in a row makes one release), scripts/usta/release/next-version.mjs
+# decides whether a published @chativa/* package changed since the last real
+# release, and picks the version from the Conventional Commits (feat → minor,
+# fix and others → patch, breaking → minor while 0.x). Docs, tests, CI and
+# sandbox-only changes do not release.
+#
+# When a release is due it pushes the tag and starts release.yml on it with
+# workflow_dispatch. (A tag pushed with the workflow token does not trigger
+# `on: push: tags` — dispatch does, and it keeps release.yml as the workflow
+# npm trusted publishing is bound to.) release.yml publishes to npm and creates
+# the GitHub Release; usta-showcase.yml then adds the feature media to it.
+#
+# A tag whose release never published anything (it failed before the first
+# package went out) is moved to the new commit instead of skipping a version.
+#
+# Manual: Actions → Usta auto-release → Run workflow (optionally force a bump).
+# Skip: put `[skip release]` in a commit message.
+name: Usta auto-release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump (auto reads the commits)"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      dry_run:
+        description: "Only report what would be released"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: true # a newer push restarts the wait
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait for merges to settle
+        if: github.event_name == 'push'
+        run: sleep 300
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Self-test
+        run: node --test scripts/usta/release/next-version.test.mjs
+
+      - name: Plan
+        id: plan
+        shell: bash
+        run: |
+          # The last tag that really shipped has a GitHub Release (release.yml creates it last).
+          since=""
+          for t in $(git tag --list 'v[0-9]*' --sort=-v:refname); do
+            if gh release view "$t" > /dev/null 2>&1; then since="$t"; break; fi
+          done
+          [ -n "$since" ] || since="$(git describe --tags --abbrev=0 --match 'v[0-9]*')"
+          node scripts/usta/release/next-version.mjs --since "$since" --bump "${{ github.event.inputs.bump || 'auto' }}" --json > "$RUNNER_TEMP/plan.json"
+          node -e "
+            const p = require('$RUNNER_TEMP/plan.json');
+            const out = require('fs').createWriteStream(process.env.GITHUB_OUTPUT, { flags: 'a' });
+            out.write('release=' + p.release + '\n' + 'tag=' + p.tag + '\n' + 'version=' + p.version + '\n');
+            const sum = ['## Usta auto-release', '', p.release ? '**' + p.tag + '** (' + p.bump + ', since ' + p.lastTag + ')' : 'No release: ' + p.reasons[0], ''];
+            if (p.release) sum.push('Packages: ' + p.packages.join(', '), '', ...p.reasons.map((r) => '- ' + r));
+            require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, sum.join('\n') + '\n');
+          "
+          cat "$RUNNER_TEMP/plan.json"
+
+      - name: Resolve the tag
+        id: tag
+        if: steps.plan.outputs.release == 'true'
+        shell: bash
+        run: |
+          tag="${{ steps.plan.outputs.tag }}"
+          version="${{ steps.plan.outputs.version }}"
+          # A tag left behind by a failed release: reuse it only if nothing went out.
+          while git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; do
+            published=""
+            for pkg in $(ls packages); do
+              name="$(node -p "require('./packages/$pkg/package.json').name")"
+              if npm view "$name@$version" version > /dev/null 2>&1; then published="$name"; break; fi
+            done
+            if [ -z "$published" ] && ! gh release view "$tag" > /dev/null 2>&1; then
+              echo "::notice::$tag exists but never published; moving it to $(git rev-parse --short HEAD)."
+              echo "move=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            echo "::notice::$tag already shipped ($published); bumping the patch version."
+            IFS=. read -r ma mi pa <<< "$version"; version="$ma.$mi.$((pa + 1))"; tag="v$version"
+          done
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and start the release
+        if: steps.plan.outputs.release == 'true' && github.event.inputs.dry_run != 'true'
+        shell: bash
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.tag.outputs.move }}" = "true" ]; then
+            git push -q origin ":refs/tags/$tag"
+            git tag -d "$tag" > /dev/null 2>&1 || true
+          fi
+          git tag -a "$tag" -m "Release $tag"
+          git push -q origin "refs/tags/$tag"
+          gh workflow run release.yml --ref "$tag"
+          echo "Started release.yml for $tag" >> "$GITHUB_STEP_SUMMARY"

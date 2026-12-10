@@ -28,22 +28,24 @@ Auto-registered by importing `@chativa/genui`.
 
 ## Visual reference
 
-| Component | Screenshot |
+{/* usta:media genui-built-in */}
+| Component | Preview |
 |---|---|
-| `genui-form` | ![genui-form](/img/screenshots/genui/form.png) |
-| `genui-card` | ![genui-card](/img/screenshots/genui/card.png) |
-| `genui-table` | ![genui-table](/img/screenshots/genui/table.png) |
-| `genui-chart` | ![genui-chart](/img/screenshots/genui/chart.png) |
-| `genui-alert` | ![genui-alert](/img/screenshots/genui/alert.png) |
-| `genui-quick-replies` | ![genui-quick-replies](/img/screenshots/genui/quick-replies.png) |
-| `genui-list` | ![genui-list](/img/screenshots/genui/list.png) |
-| `genui-rating` | ![genui-rating](/img/screenshots/genui/rating.png) |
-| `genui-progress` | ![genui-progress](/img/screenshots/genui/progress.png) |
-| `genui-steps` | ![genui-steps](/img/screenshots/genui/steps.png) |
-| `genui-image-gallery` | ![genui-image-gallery](/img/screenshots/genui/image-gallery.png) |
-| `genui-date-picker` | ![genui-date-picker](/img/screenshots/genui/date-picker.png) |
+| `genui-chart` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-chart.desktop.png" width="300" alt="Generative UI: chart" /> |
+| `genui-table` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-table.desktop.png" width="300" alt="Generative UI: table" /> |
+| `genui-card` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-card.desktop.png" width="300" alt="Generative UI: card" /> |
+| `genui-form` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-form-builtin.desktop.png" width="300" alt="Generative UI: form" /> |
+| `genui-alert` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-alert.desktop.png" width="300" alt="Generative UI: alert" /> |
+| `genui-quick-replies` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-quick-replies.desktop.png" width="300" alt="Generative UI: quick replies" /> |
+| `genui-list` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-list.desktop.png" width="300" alt="Generative UI: list" /> |
+| `genui-rating` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-rating.desktop.png" width="300" alt="Generative UI: rating" /> |
+| `genui-progress` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-progress.desktop.png" width="300" alt="Generative UI: progress" /> |
+| `genui-steps` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-steps.desktop.png" width="300" alt="Generative UI: steps" /> |
+| `genui-image-gallery` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-image-gallery.desktop.png" width="300" alt="Generative UI: image gallery" /> |
+| `genui-date-picker` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/genui-date-picker.desktop.png" width="300" alt="Generative UI: date picker" /> |
 
-> _Screenshots are pending capture from the [sandbox](../sandbox.md)._
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
 
 ## Using a built-in from the bot side
 

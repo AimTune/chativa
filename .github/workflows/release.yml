@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "v*"
+  # Started on a tag by auto-release.yml (a tag pushed with the workflow token
+  # does not trigger the push event). Run it on a v* tag, never on a branch.
+  workflow_dispatch:
 
 jobs:
   publish:
@@ -13,6 +16,12 @@ jobs:
       id-token: write
 
     steps:
+      - name: Require a version tag
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        run: |
+          echo "::error::Run Release on a v* tag (got ${{ github.ref }})."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4

@@ -8,8 +8,9 @@
  * - Carries over the previous release's files for scenarios the plan marked
  *   "unchanged", so every release folder is complete on its own.
  * - Writes <out>/manifest.json (merged, each entry says captured or carried
- *   over and why) and <out>/GALLERY.md, a release-notes section grouped by
- *   feature tag.
+ *   over and why), <out>/GALLERY.md (every feature, grouped by tag) and
+ *   <out>/RELEASE_NOTES.md (only the features this release changed; empty
+ *   when nothing changed visually).
  *
  * Media URLs in GALLERY.md point at the `usta-showcase` branch:
  *   https://raw.githubusercontent.com/<repo>/usta-showcase/<tag>/<file>
@@ -102,6 +103,36 @@ for (const [tag, label] of Object.entries(TAGS)) {
   lines.push("", "</details>", "");
 }
 writeFileSync(join(OUT, "GALLERY.md"), lines.join("\n"));
+
+// ── Release notes: only what this release changed ──────────────────────────
+// Features captured again because their own files changed (or that are new)
+// go into the GitHub Release. A shared-code change ("all") recaptures every
+// feature, so then all of them are shown. Nothing changed visually → no
+// section at all; the full set stays on the usta-showcase branch.
+const changed = entries.filter((e) => e.status === "captured" && !e.failure);
+const notes = [];
+if (changed.length) {
+  const onlyShared = changed.every((e) => e.reason === "all");
+  notes.push(
+    `## 📸 What changed, visually`,
+    "",
+    onlyShared
+      ? `Shared UI code changed in this release, so every feature was captured again${manifest.previousTag ? ` and compared with ${manifest.previousTag}` : ""}.`
+      : `Features whose code changed in this release${manifest.previousTag ? `, compared with ${manifest.previousTag}` : ""}.`,
+    "",
+  );
+  const show = changed.filter((e) => media(e));
+  const tourChanged = show.find((e) => e === tour);
+  if (tourChanged) notes.push(`![${tour.title}](${url(media(tour))})`, "");
+  const rest = show.filter((e) => e !== tour);
+  if (rest.length) {
+    notes.push("| Feature | Preview |", "|---|---|");
+    for (const e of rest) notes.push(`| **${e.title}**<br><sub>${badge(e)}</sub> | <img src="${url(media(e))}" width="320" alt="${e.title}"> |`);
+    notes.push("");
+  }
+  notes.push(`<sub>All features: [${TAG} gallery](https://github.com/${REPO}/blob/${BRANCH}/${TAG}/GALLERY.md) · captured and reviewed by Usta.</sub>`, "");
+}
+writeFileSync(join(OUT, "RELEASE_NOTES.md"), notes.join("\n"));
 
 const n = (st) => entries.filter((e) => e.status === st).length;
 console.log(`usta showcase: ${TAG}: ${n("captured")} captured, ${n("carried")} carried over → ${OUT}`);

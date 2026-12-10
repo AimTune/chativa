@@ -24,43 +24,15 @@ Drop-in target for every image referenced from the docs. Filenames are pinned â€
 | `survey-screen.png` | [docs/survey.md](../../survey.md) | The survey overlay (`mode: "screen"`) with stars + comment field. |
 | `multi-conversation.png` | [docs/multi-conversation.md](../../multi-conversation.md) | The conversation list view inside the popup. |
 
-## Built-in message types
+## Built-in message types, GenUI components, custom components, tool calls, human in the loop
 
-`docs/assets/screenshots/message-types/`
+These are no longer captured by hand. Usta (`.github/workflows/usta-showcase.yml`) drives the sandbox on every release and publishes the images to the [`usta-showcase`](https://github.com/AimTune/chativa/tree/usta-showcase/latest) branch. The doc pages show them through generated `usta:media` blocks.
 
-One file per type, used in [docs/message-types/built-in.md](../../message-types/built-in.md):
+To add or change one:
 
-| Filename | Type |
-|---|---|
-| `text.png` | `text` (Markdown sample) |
-| `image.png` | `image` |
-| `card.png` | `card` |
-| `buttons.png` | `buttons` |
-| `quick-reply.png` | `quick-reply` |
-| `carousel.png` | `carousel` |
-| `file.png` | `file` |
-| `video.png` | `video` |
-
-## GenUI components
-
-`docs/assets/screenshots/genui/`
-
-One file per built-in component, used in [docs/genui/built-in.md](../../genui/built-in.md):
-
-| Filename | Component |
-|---|---|
-| `form.png` | `genui-form` |
-| `card.png` | `genui-card` |
-| `table.png` | `genui-table` |
-| `chart.png` | `genui-chart` (mix of bar / line / pie) |
-| `alert.png` | `genui-alert` |
-| `quick-replies.png` | `genui-quick-replies` |
-| `list.png` | `genui-list` |
-| `rating.png` | `genui-rating` |
-| `progress.png` | `genui-progress` |
-| `steps.png` | `genui-steps` |
-| `image-gallery.png` | `genui-image-gallery` |
-| `date-picker.png` | `genui-date-picker` |
+1. Edit the scenario in `scripts/usta/showcase/scenarios.mjs`. Its `docs: [{ block, label }]` field says which page shows it; the blocks are defined in `scripts/usta/showcase/docs-media.mjs`.
+2. Run `node scripts/usta/showcase/docs-media.mjs --write` and commit the pages. CI fails if they are out of date.
+3. The images appear on the next release, or on the PR's showcase dry run.
 
 ## Chrome extension
 
