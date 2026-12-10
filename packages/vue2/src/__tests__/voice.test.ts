@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { mount, type Wrapper } from "@vue/test-utils";
 import Vue, { defineComponent, h } from "vue";
 import {
@@ -11,6 +11,7 @@ import {
   type EventBusPayloadMap,
 } from "@chativa/core";
 import { ChatIva } from "../ChatIva";
+import { loadChativaUi } from "../internal/loadChativaUi";
 import { applySettings } from "../internal/applySettings";
 import { useChativaVoice, type UseChativaVoiceReturn } from "../composables/useChativaVoice";
 import { mountable } from "./helpers";
@@ -55,6 +56,13 @@ function mountVoice(): UseChativaVoiceReturn {
   wrapper = mount(mountable(Comp));
   return voice;
 }
+
+// <ChatIva> loads @chativa/ui lazily. Load it before any test, so the file never
+// ends while that import is still in flight (vitest reports that as an unhandled
+// "Closing rpc while fetch was pending" error and fails the run).
+beforeAll(async () => {
+  await loadChativaUi();
+}, 30000);
 
 describe("ChatIva voice events", () => {
   it("re-emits every voice EventBus event as a kebab-case Vue event", () => {
