@@ -3,7 +3,22 @@
 Everything publishes from one git tag. There is no token to rotate: npm auth is
 [trusted publishing (OIDC)](https://docs.npmjs.com/trusted-publishers).
 
-## The normal release
+## Automatic releases
+
+You do not have to tag. [.github/workflows/auto-release.yml](.github/workflows/auto-release.yml) watches `main`:
+
+1. After a push it waits 5 minutes. A newer push restarts the wait, so merging several PRs in a row makes one release.
+2. `scripts/usta/release/next-version.mjs` compares `main` with the last tag that has a GitHub Release. A release is due only when a published package changed: a non-test file under `packages/<name>/`. Docs, tests, CI, the sandbox and the examples never release.
+3. The version comes from the Conventional Commits since then: `feat` → minor, anything else → patch, breaking (`!` or `BREAKING CHANGE`) → minor while 0.x and major from 1.0.
+4. It pushes the tag and starts `release.yml` on it with `workflow_dispatch`. A tag pushed by the workflow token does not fire `on: push`, and dispatching keeps `release.yml` as the workflow npm trusted publishing is bound to.
+5. When `release.yml` succeeds, `usta-showcase.yml` adds the features this release changed visually to the release notes.
+
+A tag whose release failed before anything was published is moved to the new commit. If any package of that version reached npm, the next patch version is used instead.
+
+- **Skip a commit:** put `[skip release]` in its message.
+- **Release by hand:** Actions → **Usta auto-release** → Run workflow. You can force `patch`, `minor` or `major`, or tick `dry_run` to only see the plan.
+
+## The manual release
 
 ```bash
 git checkout main && git pull

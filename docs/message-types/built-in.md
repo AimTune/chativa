@@ -23,18 +23,21 @@ Bot-authored `buttons` and `quick-reply` bubbles show the bot avatar, honouring 
 
 ## Visual reference
 
-| Type | Screenshot |
+<!-- usta:media message-types -->
+| Type | Preview |
 |---|---|
-| `text` | ![text message](../assets/screenshots/message-types/text.png) |
-| `image` | ![image message](../assets/screenshots/message-types/image.png) |
-| `card` | ![card message](../assets/screenshots/message-types/card.png) |
-| `buttons` | ![buttons message](../assets/screenshots/message-types/buttons.png) |
-| `quick-reply` | ![quick-reply message](../assets/screenshots/message-types/quick-reply.png) |
-| `carousel` | ![carousel message](../assets/screenshots/message-types/carousel.png) |
-| `file` | ![file message](../assets/screenshots/message-types/file.png) |
-| `video` | ![video message](../assets/screenshots/message-types/video.png) |
+| `text` (markdown, code) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/markdown-code.desktop.png" width="300" alt="Markdown and code blocks" /> |
+| `quick-reply` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/quick-reply.desktop.png" width="300" alt="Quick replies" /> |
+| `buttons` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/buttons.desktop.png" width="300" alt="Buttons" /> |
+| `card` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/card.desktop.png" width="300" alt="Card" /> |
+| `carousel` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/carousel.desktop.png" width="300" alt="Carousel" /> |
+| `file` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/file.desktop.png" width="300" alt="File attachment" /> |
+| `text` with a link preview | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/link-preview.desktop.png" width="300" alt="Link preview" /> |
+| `image` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/image.desktop.png" width="300" alt="Image" /> |
+| `video` | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/video.desktop.png" width="300" alt="Video" /> |
 
-> _Screenshots are placeholders — see [docs/assets/screenshots/README.md](../assets/screenshots/README.md)._
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+<!-- /usta:media -->
 
 ## Examples
 

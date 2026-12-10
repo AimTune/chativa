@@ -506,10 +506,11 @@ Any user-facing feature or behavior change MUST update the web docs in the **sam
 
 ### Usta showcase (release photos and videos)
 
-`.github/workflows/usta-showcase.yml` runs after every release (a new `v*` tag). It drives the sandbox through `scripts/usta/showcase/scenarios.mjs` and captures only the widget with transparent corners: PNG stills (desktop and mobile) and animated GIFs. The media goes to the `usta-showcase` branch under `<tag>/` and `latest/`. README.md shows `latest/`, and a gallery grouped by feature tag is added to the release notes. Claude Code compares each new image with the previous release, and visual problems open an issue.
+`.github/workflows/usta-showcase.yml` runs after every release (a new `v*` tag). It drives the sandbox through `scripts/usta/showcase/scenarios.mjs` and captures only the widget with transparent corners: PNG stills (desktop and mobile) and animated GIFs. The media goes to the `usta-showcase` branch under `<tag>/` and `latest/`. README.md and the web docs show `latest/`. The release notes get only the features that release changed, and nothing when nothing changed visually. Claude Code compares each new image with the previous release, and visual problems open an issue.
 
 - **Only what changed is captured again.** Each scenario lists its own `paths`. A change under `GLOBAL_PATHS` (core, the widget shell, styles, the sandbox and so on) recaptures everything. Any other scenario keeps the previous release's media.
 - **Showcase a new feature** by adding a scenario with `id`, `title`, `tags`, `paths` and `run` in the same PR. Never rename an id. Scripted conversations can seed dummy `rules`, and streams use `DummyConnector.streamGenUI`.
+- **Web docs:** a scenario's `docs: [{ block, label }]` places its media on a doc page, inside generated `usta:media` blocks in both doc trees (`scripts/usta/showcase/docs-media.mjs`). After changing scenarios, run `node scripts/usta/showcase/docs-media.mjs --write`. CI checks it.
 - **Run it locally:**
   1. `pnpm -F sandbox build && (cd apps/sandbox && npx vite preview --port 4173)`
   2. `npm i --no-save --prefix .usta-tools playwright@1.57.0 gifenc@1.0.3 pngjs@7.0.0 && npx --prefix .usta-tools playwright install chromium`

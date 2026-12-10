@@ -61,6 +61,12 @@ onCapabilities(callback: CapabilitiesHandler): void {
 
 ## Voice messages
 
+{/* usta:media voice-messages */}
+<p align="center"><img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/voice-message.desktop.png" width="380" alt="Voice messages: the audio player with a transcript" /></p>
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
+
 ### Recording
 
 When the input is empty, the microphone button takes the place of the send button. Pressing it asks for microphone access and starts recording. The button works two ways:
@@ -162,6 +168,19 @@ stopReadAloud();
 The button's icon is `readAloud` in `theme.icons`. Read aloud fires [`voice_read_aloud_started` and `voice_read_aloud_ended`](#events).
 
 ## Voice mode
+
+{/* usta:media voice-mode */}
+Voice mode in the sandbox. The dummy connector plays the backend and drives the screen with the [voice tools](#voice-tools); the speech is scripted so the release captures can run without a microphone.
+
+| Screen | Preview |
+|---|---|
+| A whole voice conversation | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/voice-mode-tour.gif" width="300" alt="Voice mode: choices, a card and a spoken confirmation" /> |
+| Choices (`voice_show_choices`) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/voice-mode-choices.desktop.png" width="300" alt="Voice mode: numbered choices, read aloud" /> |
+| Card and progress (`voice_show_card`, `voice_set_progress`) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/voice-mode-card.desktop.png" width="300" alt="Voice mode: a card and a step indicator" /> |
+| A GenUI component (`voice_show_component`) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/voice-mode-component.desktop.png" width="300" alt="Voice mode: a GenUI date picker on the voice screen" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
 
 The voice-mode button opens a full-window conversation screen over the chat. The chat behind it is made inert, and focus moves to the screen.
 
