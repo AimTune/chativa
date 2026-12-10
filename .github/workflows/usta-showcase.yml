@@ -162,6 +162,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The workflow token is enough here, so the Claude GitHub App is not required.
+          github_token: ${{ github.token }}
           # Personal subscription instead of an API key:
           # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
