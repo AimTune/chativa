@@ -1,0 +1,200 @@
+# Usta — the repository's maintenance agent.
+#
+# Phase 1: docs drift. `scripts/usta/docs-drift.mjs` (deterministic, no LLM)
+# compares the change with main and reports user-facing changes the docs do
+# not cover: new connectors without pages, public API / theme / event / schema
+# changes with no doc edit, pages changed in only one of website/docs/ and
+# docs/, orphan pages and pages missing from website/sidebars.ts.
+#
+#   pull_request   → a single sticky PR comment + job summary. Never fails the
+#                    build (warnings only) unless the PR has the `usta:strict` label.
+#                    With the `usta:fix` label (same-repo PRs only) Claude Code
+#                    writes the missing docs and pushes them with an [usta] commit.
+#                    `usta:skip` turns Usta off for that PR.
+#   schedule       → weekly scan of main over the last 7 days; opens or updates
+#                    one "Usta: docs drift report" issue assigned to the repo owner.
+#   workflow_dispatch → manual run with an optional base ref.
+#
+# Setup (see AGENTS.md → Usta): the `ANTHROPIC_API_KEY` secret (or
+# CLAUDE_CODE_OAUTH_TOKEN) is only needed for `usta:fix`. Create the labels
+# `usta:fix`, `usta:skip` and `usta:strict`.
+name: Usta
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base ref to compare with (default: origin/main)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+concurrency:
+  group: usta-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-drift:
+    if: ${{ github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'usta:skip') }}
+    runs-on: ubuntu-latest
+    env:
+      MARKER: "[usta]"
+      COMMENT_TAG: "<!-- usta:docs-drift -->"
+      IS_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || '' }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Self-test
+        run: node --test scripts/usta/docs-drift.test.mjs
+
+      - name: Check docs drift
+        id: check
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            base="$(git rev-list -1 --before='7 days ago' HEAD)"
+          else
+            base="${{ github.event.inputs.base }}"
+            base="${base:-origin/${{ github.event.repository.default_branch }}}"
+          fi
+          node scripts/usta/docs-drift.mjs --base "$base" --json > "$RUNNER_TEMP/drift.json"
+          node scripts/usta/docs-drift.mjs --base "$base" | tee "$RUNNER_TEMP/drift.txt"
+          count="$(node -p "require('$RUNNER_TEMP/drift.json').findings.length")"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Usta: docs drift"
+            echo '```'
+            cat "$RUNNER_TEMP/drift.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "report<<USTA_EOF"
+            cat "$RUNNER_TEMP/drift.json"
+            echo "USTA_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build comment body
+        shell: bash
+        run: |
+          node - "$RUNNER_TEMP/drift.json" > "$RUNNER_TEMP/body.md" <<'EOF'
+          const r = require(process.argv[2]);
+          const tag = process.env.COMMENT_TAG;
+          if (!r.findings.length) {
+            console.log(`${tag}\n### 🧰 Usta: docs drift\n\nThe docs cover this change. ✅`);
+          } else {
+            const rows = r.findings.map(f => `| ${f.severity === "error" ? "❌" : "⚠️"} | \`${f.rule}\` | \`${f.file}\` | ${f.message} |`);
+            console.log([
+              tag,
+              "### 🧰 Usta: docs drift",
+              "",
+              `Usta found **${r.findings.length}** place(s) where the docs may lag behind the code (compared with \`${r.base}\`).`,
+              "Per CLAUDE.md, user-facing changes update `website/docs/` and its `docs/` mirror in the same PR.",
+              "",
+              "| | Rule | File | What is missing |",
+              "|---|---|---|---|",
+              ...rows,
+              "",
+              "Add the `usta:fix` label to let Usta draft the docs, or `usta:skip` if this change is not user-facing.",
+            ].join("\n"));
+          }
+          EOF
+
+      - name: Post sticky PR comment
+        if: github.event_name == 'pull_request'
+        continue-on-error: true # read-only token on fork PRs; the job summary still has the report
+        shell: bash
+        run: |
+          pr="${{ github.event.pull_request.number }}"
+          id="$(gh api "repos/${{ github.repository }}/issues/$pr/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$COMMENT_TAG\")) | .id" | head -1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          elif [ "${{ steps.check.outputs.count }}" != "0" ]; then
+            gh pr comment "$pr" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Open or update the weekly issue
+        if: github.event_name == 'schedule' && steps.check.outputs.count != '0'
+        shell: bash
+        run: |
+          title="Usta: docs drift report"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')"
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md" --label documentation \
+              --assignee "${{ github.repository_owner }}" || \
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Decide whether Claude may write docs
+        id: gate
+        if: github.event_name == 'pull_request' && steps.check.outputs.count != '0' && contains(github.event.pull_request.labels.*.name, 'usta:fix')
+        shell: bash
+        run: |
+          reason=""
+          if [ "$IS_FORK" = "true" ]; then
+            reason="PR comes from a fork — secrets are unavailable; Usta only reports."
+          elif [[ "$(git log -1 --format='%B')" == *"$MARKER"* ]] || [ "$(git log -1 --format='%an')" = "claude[bot]" ]; then
+            reason="Head commit is already an Usta commit — not retrying (loop guard)."
+          fi
+          if [ -n "$reason" ]; then echo "::notice::$reason"; echo "fix=false" >> "$GITHUB_OUTPUT"; else echo "fix=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Write the missing docs with Claude Code
+        if: steps.gate.outputs.fix == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Personal subscription instead of an API key:
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are Usta, the maintenance agent of the Chativa repository (${{ github.repository }}),
+            working on branch `${{ env.TARGET_BRANCH }}`.
+
+            `node scripts/usta/docs-drift.mjs --json` reported that the docs lag behind this branch:
+
+            ```json
+            ${{ steps.check.outputs.report }}
+            ```
+
+            Bring the docs up to date for exactly these findings:
+            - Read the diff (`git diff ${{ github.event.pull_request.base.sha }}...HEAD`) and the source
+              to learn what actually changed. Use real API names from the source; never invent options.
+            - Follow CLAUDE.md → Documentation: update `website/docs/` and its `docs/` mirror together,
+              register new pages in `website/sidebars.ts`, match the tone and formatting of neighbouring pages.
+            - New connector: add `connectors/<name>.md` in both trees modelled on an existing connector page,
+              and list it in `connectors/overview.md`.
+            - Only edit files under `website/docs/`, `docs/`, `website/sidebars.ts` and `README.md`.
+              Never touch source, tests, schemas or workflows.
+            - If a finding is not really user-facing (an internal refactor), leave it and say so in your summary.
+
+            When done:
+            1. Run `node scripts/usta/docs-drift.mjs --base origin/${{ github.event.pull_request.base.ref }}`
+               and repeat until only findings you deliberately left remain.
+            2. Commit only the doc files with the message
+               `docs: sync docs with code ${{ env.MARKER }}` and push to `${{ env.TARGET_BRANCH }}`.
+          claude_args: |
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(node scripts/usta/docs-drift.mjs:*)"
+
+      - name: Fail on findings (usta:strict)
+        if: github.event_name == 'pull_request' && steps.check.outputs.count != '0' && contains(github.event.pull_request.labels.*.name, 'usta:strict')
+        run: |
+          echo "::error::Usta found ${{ steps.check.outputs.count }} docs drift finding(s)."
+          exit 1
