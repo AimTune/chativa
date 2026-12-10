@@ -131,8 +131,9 @@ The rule set an instance was built with is readable through the `rules` getter. 
 |---|---|
 | `injectMessage(msg)` | Push a bot message directly into the UI without going through the extension pipeline. |
 | `triggerGenUI(name)` | Fire one of the demo streams: `weather`, `form`, `alert`, `quick-replies`, `list`, `table`, `rating`, `progress`, `date-picker`, `chart`, `steps`, `image-gallery`. |
+| `streamGenUI(chunks, { interval? })` | Stream your own [GenUI chunks](../genui/streaming.md) (`AIChunk[]`), `interval` ms apart (default 300). The last chunk completes the stream. Returns the stream id, or `""` when the widget is not listening for GenUI. Used by scripted demos and the release screenshots. |
 
-Both helpers keep working when `rules` are configured — rules only apply to messages the user sends.
+These helpers keep working when `rules` are configured — rules only apply to messages the user sends.
 
 ## Built-in slash commands recognised by the connector
 

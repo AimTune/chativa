@@ -495,3 +495,22 @@ Types: `feat | fix | test | docs | refactor | chore | style`
 ## Documentation (CRITICAL)
 
 Any user-facing feature or behavior change MUST update the web docs in the **same PR**: `website/docs/` (the published Docusaurus site) and its `docs/` markdown mirror. Docs are part of the definition of done — a feature is not finished until it is documented where a reader would look. Register new pages in `website/sidebars.ts`, and use real API names taken from the source, never invented ones.
+
+### Usta (docs drift agent)
+
+`.github/workflows/usta.yml` enforces the rule above. On every PR, `scripts/usta/docs-drift.mjs` reports user-facing changes the docs do not cover. These include new connectors without a page, public export, theme, event, connector-contract or schema changes with no doc edit, pages changed in only one doc tree, and pages missing from `website/sidebars.ts`. The report appears as a single sticky comment. A weekly run scans `main` and keeps one "Usta: docs drift report" issue up to date.
+
+- Run it locally before pushing: `node scripts/usta/docs-drift.mjs` or the `/usta-docs` command.
+- Labels: `usta:fix` lets Claude Code write the missing docs (same-repo PRs only, commits marked `[usta]`), `usta:skip` turns Usta off for a PR, and `usta:strict` turns warnings into a failing check.
+- Credentials: `usta:fix` and the showcase review need one repository secret, either `ANTHROPIC_API_KEY` (an API key) or `CLAUDE_CODE_OAUTH_TOKEN` (a personal Claude subscription: run `claude setup-token`). The Claude GitHub App is not required. Without a secret, Usta still reports and captures but skips the Claude steps.
+
+### Usta showcase (release photos and videos)
+
+`.github/workflows/usta-showcase.yml` runs after every release (a new `v*` tag). It drives the sandbox through `scripts/usta/showcase/scenarios.mjs` and captures only the widget with transparent corners: PNG stills (desktop and mobile) and animated GIFs. The media goes to the `usta-showcase` branch under `<tag>/` and `latest/`. README.md shows `latest/`, and a gallery grouped by feature tag is added to the release notes. Claude Code compares each new image with the previous release, and visual problems open an issue.
+
+- **Only what changed is captured again.** Each scenario lists its own `paths`. A change under `GLOBAL_PATHS` (core, the widget shell, styles, the sandbox and so on) recaptures everything. Any other scenario keeps the previous release's media.
+- **Showcase a new feature** by adding a scenario with `id`, `title`, `tags`, `paths` and `run` in the same PR. Never rename an id. Scripted conversations can seed dummy `rules`, and streams use `DummyConnector.streamGenUI`.
+- **Run it locally:**
+  1. `pnpm -F sandbox build && (cd apps/sandbox && npx vite preview --port 4173)`
+  2. `npm i --no-save --prefix .usta-tools playwright@1.57.0 gifenc@1.0.3 pngjs@7.0.0 && npx --prefix .usta-tools playwright install chromium`
+  3. `node scripts/usta/showcase/capture.mjs --out .usta-showcase [--only id1,id2]`

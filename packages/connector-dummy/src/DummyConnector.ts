@@ -1618,6 +1618,25 @@ export class DummyConnector implements IConnector {
    * Directly inject a bot message — used by the sandbox demo buttons.
    * Does not go through the extension pipeline.
    */
+  /**
+   * Stream your own GenUI chunks, e.g. for scripted demos and screenshots.
+   * Chunks are emitted `interval` ms apart (the first one right away); the
+   * last one completes the stream. Returns the stream id, or `""` when the
+   * engine is not listening for GenUI chunks.
+   */
+  streamGenUI(chunks: AIChunk[], options: { interval?: number } = {}): string {
+    const handler = this.genUIChunkHandler;
+    if (!handler || chunks.length === 0) return "";
+    const interval = options.interval ?? 300;
+    const streamId = `genui-stream-${Date.now()}-${++this._ruleEmitSeq}`;
+    chunks.forEach((chunk, i) => {
+      const emit = () => this.genUIChunkHandler?.(streamId, cloneJson(chunk), i === chunks.length - 1);
+      if (i === 0) emit();
+      else setTimeout(emit, interval * i);
+    });
+    return streamId;
+  }
+
   injectMessage(msg: Omit<IncomingMessage, "id" | "timestamp">): void {
     this.messageHandler?.({
       id: `demo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
