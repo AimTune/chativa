@@ -144,9 +144,16 @@ jobs:
             gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
           fi
 
+      - name: Check Claude credentials
+        id: creds
+        shell: bash
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: echo "ok=$HAS_KEY" >> "$GITHUB_OUTPUT"
+
       - name: Decide whether Claude may write docs
         id: gate
-        if: github.event_name == 'pull_request' && steps.check.outputs.count != '0' && contains(github.event.pull_request.labels.*.name, 'usta:fix')
+        if: steps.creds.outputs.ok == 'true' && github.event_name == 'pull_request' && steps.check.outputs.count != '0' && contains(github.event.pull_request.labels.*.name, 'usta:fix')
         shell: bash
         run: |
           reason=""
@@ -161,11 +168,12 @@ jobs:
         if: steps.gate.outputs.fix == 'true'
         uses: anthropics/claude-code-action@v1
         with:
+          # Whichever secret is set is used: an API key, or a personal Claude
+          # subscription token from `claude setup-token`.
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The workflow token is enough here, so the Claude GitHub App is not required.
           github_token: ${{ github.token }}
-          # Personal subscription instead of an API key:
-          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             You are Usta, the maintenance agent of the Chativa repository (${{ github.repository }}),
             working on branch `${{ env.TARGET_BRANCH }}`.

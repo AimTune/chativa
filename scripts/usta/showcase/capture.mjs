@@ -168,6 +168,9 @@ async function runScenario(browser, scenario) {
       isMobile: !!vp.isMobile,
       hasTouch: !!vp.isMobile,
       deviceScaleFactor: scenario.video ? 1 : 2, // GIF frames stay small; stills stay sharp
+      // Same clock format on every machine, so releases compare cleanly.
+      locale: "en-US",
+      timezoneId: "UTC",
       reducedMotion: scenario.video ? "no-preference" : "reduce",
     });
     if (scenario.rules) {

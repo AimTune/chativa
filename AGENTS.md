@@ -502,7 +502,7 @@ Any user-facing feature or behavior change MUST update the web docs in the **sam
 
 - Run it locally before pushing: `node scripts/usta/docs-drift.mjs` or the `/usta-docs` command.
 - Labels: `usta:fix` lets Claude Code write the missing docs (same-repo PRs only, commits marked `[usta]`), `usta:skip` turns Usta off for a PR, and `usta:strict` turns warnings into a failing check.
-- Credentials: `usta:fix` uses the `ANTHROPIC_API_KEY` secret. To use a personal Claude subscription instead, run `claude setup-token`, store the token as `CLAUDE_CODE_OAUTH_TOKEN`, and switch the commented `claude_code_oauth_token` input in the workflow.
+- Credentials: `usta:fix` and the showcase review need one repository secret, either `ANTHROPIC_API_KEY` (an API key) or `CLAUDE_CODE_OAUTH_TOKEN` (a personal Claude subscription: run `claude setup-token`). The Claude GitHub App is not required. Without a secret, Usta still reports and captures but skips the Claude steps.
 
 ### Usta showcase (release photos and videos)
 

@@ -156,16 +156,28 @@ jobs:
             --plan "$RUNNER_TEMP/plan.json" --out out
           cat out/GALLERY.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Check Claude credentials
+        id: creds
+        shell: bash
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          echo "ok=$HAS_KEY" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::Claude review skipped: add the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN repository secret (AGENTS.md → Usta)."
+          fi
+
       - name: Review the media with Claude Code
-        if: steps.plan.outputs.ids != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: steps.creds.outputs.ok == 'true' && steps.plan.outputs.ids != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
+          # Whichever secret is set is used: an API key, or a personal Claude
+          # subscription token from `claude setup-token`.
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The workflow token is enough here, so the Claude GitHub App is not required.
           github_token: ${{ github.token }}
-          # Personal subscription instead of an API key:
-          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             You are Usta, reviewing the feature screenshots of Chativa (a chat widget) for
             release `${{ steps.tag.outputs.tag }}`.
@@ -185,6 +197,7 @@ jobs:
               broken images, unreadable contrast, a scenario whose `failure` or `pageErrors` is set;
             - clear visual regressions against the previous release.
             Intentional-looking changes (new feature, restyled but intact) are "changed", not problems.
+            Ignore message timestamps; they differ on every run.
 
             Write `out/review.json`:
             `{ "verdict": "ok" | "issues", "findings": [ { "id": "<scenario id>", "severity": "error" | "warning", "summary": "<one sentence>", "files": ["..."] } ], "changed": [ { "id": "...", "summary": "<what visibly changed>" } ] }`
@@ -197,6 +210,7 @@ jobs:
         id: review
         shell: bash
         run: |
+          if [ "${{ steps.creds.outputs.ok }}" != "true" ]; then echo "verdict=skipped (no Claude secret)" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ ! -f out/review.json ]; then echo "verdict=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           verdict="$(node -p "require('./out/review.json').verdict")"
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
