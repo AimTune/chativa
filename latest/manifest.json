@@ -1,0 +1,394 @@
+{
+  "tag": "latest",
+  "previousTag": null,
+  "commit": "1d3b109d2f17a1d5d27c1a1cf159947b58b687be",
+  "capturedAt": "2026-12-10T23:03:49.151Z",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "mobile",
+      "width": 390,
+      "height": 844,
+      "isMobile": true
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "readme-tour",
+      "title": "Agent conversation: streaming, tool calls, approval and a custom card",
+      "files": [
+        "readme-tour.frame-01-tool-calls.png",
+        "readme-tour.frame-02-approval.png",
+        "readme-tour.frame-03-order-card.png",
+        "readme-tour.frame-04-end.png",
+        "readme-tour.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "demo",
+        "human-in-the-loop",
+        "custom-ui",
+        "tool-calls",
+        "streaming"
+      ],
+      "readme": true,
+      "video": true
+    },
+    {
+      "id": "approval-form",
+      "title": "Approval request (human in the loop)",
+      "files": [
+        "approval-form.desktop.png",
+        "approval-form.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "human-in-the-loop",
+        "custom-ui"
+      ],
+      "readme": true,
+      "video": false
+    },
+    {
+      "id": "custom-order-card",
+      "title": "Your own component: order card",
+      "files": [
+        "custom-order-card.desktop.png",
+        "custom-order-card.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "custom-ui"
+      ],
+      "readme": true,
+      "video": false
+    },
+    {
+      "id": "custom-data-table",
+      "title": "Your own component: data table",
+      "files": [
+        "custom-data-table.desktop.png",
+        "custom-data-table.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "custom-ui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-weather",
+      "title": "Generative UI: streamed weather widget",
+      "files": [
+        "genui-weather.frame-01-end.png",
+        "genui-weather.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "genui",
+        "custom-ui",
+        "streaming"
+      ],
+      "readme": false,
+      "video": true
+    },
+    {
+      "id": "genui-form",
+      "title": "Generative UI: appointment form",
+      "files": [
+        "genui-form.desktop.png",
+        "genui-form.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "genui",
+        "custom-ui"
+      ],
+      "readme": true,
+      "video": false
+    },
+    {
+      "id": "genui-chart",
+      "title": "Generative UI: chart",
+      "files": [
+        "genui-chart.desktop.png",
+        "genui-chart.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "genui"
+      ],
+      "readme": true,
+      "video": false
+    },
+    {
+      "id": "genui-table",
+      "title": "Generative UI: table",
+      "files": [
+        "genui-table.desktop.png",
+        "genui-table.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "text-stream",
+      "title": "Streaming text",
+      "files": [
+        "text-stream.frame-01-end.png",
+        "text-stream.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "streaming",
+        "genui"
+      ],
+      "readme": false,
+      "video": true
+    },
+    {
+      "id": "tool-calls",
+      "title": "Tool calls (multi-step)",
+      "files": [
+        "tool-calls.frame-01-end.png",
+        "tool-calls.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "tool-calls"
+      ],
+      "readme": false,
+      "video": true
+    },
+    {
+      "id": "widget-open",
+      "title": "Widget opens with the launcher",
+      "files": [
+        "widget-open.desktop.png",
+        "widget-open.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "basics"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "text-echo",
+      "title": "Send a message, typing indicator, read receipt",
+      "files": [
+        "text-echo.frame-01-end.png",
+        "text-echo.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "basics"
+      ],
+      "readme": false,
+      "video": true
+    },
+    {
+      "id": "markdown-code",
+      "title": "Markdown and code blocks",
+      "files": [
+        "markdown-code.desktop.png",
+        "markdown-code.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "quick-reply",
+      "title": "Quick replies",
+      "files": [
+        "quick-reply.desktop.png",
+        "quick-reply.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "buttons",
+      "title": "Buttons",
+      "files": [
+        "buttons.desktop.png",
+        "buttons.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "card",
+      "title": "Card",
+      "files": [
+        "card.desktop.png",
+        "card.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "carousel",
+      "title": "Carousel",
+      "files": [
+        "carousel.desktop.png",
+        "carousel.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "file",
+      "title": "File attachment",
+      "files": [
+        "file.desktop.png",
+        "file.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "link-preview",
+      "title": "Link preview",
+      "files": [
+        "link-preview.desktop.png",
+        "link-preview.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "captured",
+      "because": [],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    }
+  ]
+}
