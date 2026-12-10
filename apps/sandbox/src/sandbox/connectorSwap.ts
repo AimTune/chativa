@@ -21,7 +21,15 @@ export interface SandboxDummyOptions {
 }
 
 /** Mirrors the instance `main.ts` registers on page load. */
-let _dummyOptions: SandboxDummyOptions = { replyDelay: 500, connectDelay: 2000, rules: [], capabilities: {} };
+// `window.chativaDemoRules` lets a script seed rules before the page loads
+// (the Usta release screenshots use it for scripted conversations).
+const _seededRules = (window as unknown as { chativaDemoRules?: DummyRule[] }).chativaDemoRules;
+let _dummyOptions: SandboxDummyOptions = {
+  replyDelay: 500,
+  connectDelay: 2000,
+  rules: Array.isArray(_seededRules) ? _seededRules : [],
+  capabilities: {},
+};
 const _listeners = new Set<(opts: SandboxDummyOptions) => void>();
 
 export function getDummyOptions(): SandboxDummyOptions {
@@ -74,6 +82,9 @@ export function bindDummyDemoHooks(connector: DummyConnector): void {
   w.chativaGenUI = (command: string) => connector.triggerGenUI(command);
   w.chativaToolDemo = (scenario: "success" | "error" | "multi" | "genui") =>
     connector.triggerToolCalls(scenario);
+  // Scripted GenUI streams (used by the Usta release screenshots and the README demo).
+  w.chativaStream = (chunks: Parameters<DummyConnector["streamGenUI"]>[0], interval?: number) =>
+    connector.streamGenUI(chunks, { interval });
 }
 
 // ── Swap path ─────────────────────────────────────────────────────────

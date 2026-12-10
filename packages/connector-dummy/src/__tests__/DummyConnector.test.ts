@@ -303,3 +303,34 @@ describe("DummyConnector", () => {
     });
   });
 });
+
+describe("DummyConnector.streamGenUI", () => {
+  it("emits the chunks in order, interval apart, and completes on the last one", () => {
+    vi.useFakeTimers();
+    try {
+      const c = new DummyConnector();
+      const seen: Array<[string, unknown, boolean]> = [];
+      c.onGenUIChunk((id, chunk, done) => seen.push([id, chunk, done]));
+      const chunks = [
+        { type: "text", content: "hi", id: 1 },
+        { type: "ui", component: "order-card", props: { id: "ORD-1" }, id: 2 },
+      ] as const;
+      const id = c.streamGenUI(chunks as never, { interval: 100 });
+
+      expect(id).toMatch(/^genui-stream-/);
+      expect(seen).toEqual([[id, chunks[0], false]]);
+      vi.advanceTimersByTime(100);
+      expect(seen).toEqual([[id, chunks[0], false], [id, chunks[1], true]]);
+      expect(seen[1][1]).not.toBe(chunks[1]); // cloned, callers' objects stay untouched
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("returns an empty id and emits nothing without a GenUI listener or chunks", () => {
+    const c = new DummyConnector();
+    expect(c.streamGenUI([{ type: "text", content: "x", id: 1 }] as never)).toBe("");
+    c.onGenUIChunk(() => {});
+    expect(c.streamGenUI([])).toBe("");
+  });
+});

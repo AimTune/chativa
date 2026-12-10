@@ -31,3 +31,7 @@ website/.docusaurus
 
 # Test coverage reports (vitest --coverage)
 coverage
+
+# Usta showcase tools (playwright, gifenc, pngjs) and local captures
+.usta-tools
+.usta-showcase

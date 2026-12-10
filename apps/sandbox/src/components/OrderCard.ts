@@ -77,6 +77,8 @@ export class OrderCard extends LitElement {
   @property({ type: String }) id = "";
   @property({ type: Number }) total = 0;
   @property({ type: Array }) items: string[] = [];
+  /** Currency sign shown after the total. */
+  @property({ type: String }) currency = "₺";
 
   override render() {
     return html`
@@ -85,7 +87,7 @@ export class OrderCard extends LitElement {
           <div class="head">
             <span class="order-id">🧾 ${this.id}</span>
           </div>
-          <div class="total">${this.total}<span class="unit"> ₺</span></div>
+          <div class="total">${this.total}<span class="unit"> ${this.currency}</span></div>
         </div>
         ${this.items.length > 0
           ? html`<ul class="items">

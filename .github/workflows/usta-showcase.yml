@@ -1,0 +1,272 @@
+# Usta showcase — photos and videos of every feature, for every release.
+#
+# A new tag is a new release: after the Release workflow publishes it, this
+# workflow drives the sandbox through scripts/usta/showcase/scenarios.mjs and
+# captures only the widget (transparent corners): PNG stills (desktop + mobile)
+# and animated GIFs.
+#
+#   - Only what changed is recaptured: a scenario is shot again when one of its
+#     own `paths` changed since the last published set, or when a shared file
+#     (GLOBAL_PATHS: core, the widget shell, styles, the sandbox…) changed.
+#     Everything else is carried over from the previous release.
+#   - Claude Code compares every recaptured image with the previous release and
+#     looks for broken layout, overflowing text, empty components, errors.
+#   - Media is committed to the `usta-showcase` branch under <tag>/ and latest/
+#     (README.md shows latest/), and a gallery grouped by feature tag is added
+#     to the GitHub release notes. Problems open an issue.
+#
+# Pull requests that touch the scenarios or sandbox components get the same
+# capture + review as a dry run (artifact only, nothing is published).
+name: Usta showcase
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  pull_request:
+    paths:
+      - "scripts/usta/showcase/**"
+      - "apps/sandbox/src/components/**"
+      - ".github/workflows/usta-showcase.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to showcase (default: the latest tag)"
+        required: false
+      force:
+        description: "Capture every scenario, ignoring what changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: usta-showcase-${{ github.event.pull_request.number || 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  showcase:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: usta-showcase
+      USTA_TOOLS: ${{ github.workspace }}/.usta-tools
+      IS_PR: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.event.inputs.tag || '' }}
+
+      - name: Resolve tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            tag="pr-${{ github.event.pull_request.number }}"
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
+            tag="${{ github.event.workflow_run.head_branch }}"
+          else
+            tag="${{ github.event.inputs.tag }}"
+            tag="${tag:-$(git describe --tags --abbrev=0)}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Showcasing $tag"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+
+      - name: Self-test
+        run: node --test scripts/usta/showcase/select.test.mjs
+
+      - name: Install capture tools
+        run: |
+          npm install --no-save --prefix .usta-tools playwright@1.57.0 gifenc@1.0.3 pngjs@7.0.0
+          npx --prefix .usta-tools playwright install --with-deps chromium
+
+      - name: Check out the published media
+        shell: bash
+        run: |
+          if git fetch -q origin "$BRANCH"; then
+            git worktree add -q media "origin/$BRANCH"
+          else
+            git worktree add -q --detach media
+            (cd media && git checkout -q --orphan "$BRANCH" && git rm -rq . && git clean -fdq)
+          fi
+          mkdir -p media/latest
+
+      - name: Plan what to capture
+        id: plan
+        shell: bash
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            node scripts/usta/showcase/select.mjs --json > "$RUNNER_TEMP/plan.json"
+          else
+            node scripts/usta/showcase/select.mjs --previous media/latest --json > "$RUNNER_TEMP/plan.json"
+          fi
+          ids="$(node -p "require('$RUNNER_TEMP/plan.json').plan.filter(p => p.capture).map(p => p.id).join(',')")"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Usta showcase plan (${{ steps.tag.outputs.tag }})"
+            node -e "
+              const p = require('$RUNNER_TEMP/plan.json');
+              console.log('Compared with: ' + (p.from || 'nothing (first showcase)') + '\n');
+              console.log('| Scenario | Capture | Why |\n|---|---|---|');
+              for (const x of p.plan) console.log('| ' + x.id + ' | ' + (x.capture ? 'yes' : 'carried over') + ' | ' + x.reason + (x.because.length ? ': ' + x.because.join(', ') : '') + ' |');
+            "
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and serve the sandbox
+        if: steps.plan.outputs.ids != ''
+        shell: bash
+        run: |
+          pnpm -F sandbox build
+          (cd apps/sandbox && nohup npx vite preview --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:4173 > /dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/preview.log"; exit 1
+
+      - name: Capture
+        id: capture
+        if: steps.plan.outputs.ids != ''
+        continue-on-error: true # failures are recorded in the manifest and reported below
+        run: node scripts/usta/showcase/capture.mjs --out "$RUNNER_TEMP/captured" --tag "${{ steps.tag.outputs.tag }}" --only "${{ steps.plan.outputs.ids }}"
+
+      - name: Assemble the release set
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/captured"
+          [ -f "$RUNNER_TEMP/captured/manifest.json" ] || echo '{"scenarios":[]}' > "$RUNNER_TEMP/captured/manifest.json"
+          node scripts/usta/showcase/publish.mjs --tag "${{ steps.tag.outputs.tag }}" \
+            --captured "$RUNNER_TEMP/captured" --previous media/latest \
+            --plan "$RUNNER_TEMP/plan.json" --out out
+          cat out/GALLERY.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Review the media with Claude Code
+        if: steps.plan.outputs.ids != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Personal subscription instead of an API key:
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are Usta, reviewing the feature screenshots of Chativa (a chat widget) for
+            release `${{ steps.tag.outputs.tag }}`.
+
+            - `out/manifest.json` lists every scenario. Entries with `"status": "captured"` were
+              just captured; `title` says what the image must show.
+            - `media/latest/` holds the previous release's images under the same file names
+              (it may be empty on the first run).
+
+            For every captured scenario, open each of its `.png` files in `out/` with the Read
+            tool (GIFs are summarised by their `frame-*.png` stills). If the same file exists in
+            `media/latest/`, open it too and compare.
+
+            Report real problems only:
+            - broken or overlapping layout, text cut off or overflowing, empty or missing
+              components, wrong content for the `title`, error messages, "Connecting…" states,
+              broken images, unreadable contrast, a scenario whose `failure` or `pageErrors` is set;
+            - clear visual regressions against the previous release.
+            Intentional-looking changes (new feature, restyled but intact) are "changed", not problems.
+
+            Write `out/review.json`:
+            `{ "verdict": "ok" | "issues", "findings": [ { "id": "<scenario id>", "severity": "error" | "warning", "summary": "<one sentence>", "files": ["..."] } ], "changed": [ { "id": "...", "summary": "<what visibly changed>" } ] }`
+            and `out/review.md`: a short human summary (markdown) of the same.
+            Do not edit anything else.
+          claude_args: |
+            --allowedTools "Read,Glob,Write(out/review.json),Write(out/review.md)"
+
+      - name: Report review findings
+        id: review
+        shell: bash
+        run: |
+          if [ ! -f out/review.json ]; then echo "verdict=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+          verdict="$(node -p "require('./out/review.json').verdict")"
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+          { echo "## Usta review: $verdict"; cat out/review.md 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: usta-showcase-${{ steps.tag.outputs.tag }}
+          path: out/
+          retention-days: 30
+
+      - name: Publish media to the usta-showcase branch
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          rm -rf "media/$tag" media/latest
+          cp -r out "media/$tag"
+          cp -r out media/latest
+          cd media
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "showcase: $tag [usta]" || { echo "No media changes"; exit 0; }
+          git push -q origin "HEAD:refs/heads/$BRANCH"
+
+      - name: Add the gallery to the release notes
+        if: github.event_name != 'pull_request'
+        continue-on-error: true # a tag without a GitHub release yet
+        shell: bash
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          gh release view "$tag" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          # Replace an earlier Usta section instead of appending a second one.
+          node -e "
+            const fs = require('fs');
+            const body = fs.readFileSync('$RUNNER_TEMP/notes.md', 'utf8').split('<!-- usta:showcase -->')[0].trimEnd();
+            fs.writeFileSync('$RUNNER_TEMP/notes.md', body + '\n\n<!-- usta:showcase -->\n' + fs.readFileSync('out/GALLERY.md', 'utf8'));
+          "
+          gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Open an issue for visual problems
+        if: steps.review.outputs.verdict == 'issues' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          {
+            echo "Usta found visual problems in the **$tag** showcase."
+            echo
+            cat out/review.md
+            echo
+            echo "Media: https://github.com/${{ github.repository }}/tree/$BRANCH/$tag · Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Usta: visual problems in $tag" --body-file "$RUNNER_TEMP/issue.md" \
+            --assignee "${{ github.repository_owner }}" || gh issue create --title "Usta: visual problems in $tag" --body-file "$RUNNER_TEMP/issue.md"
+
+      - name: Comment on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        shell: bash
+        run: |
+          {
+            echo "<!-- usta:showcase -->"
+            echo "### 📸 Usta showcase (dry run)"
+            echo
+            echo "Captured: \`${{ steps.plan.outputs.ids || 'nothing' }}\` · review: **${{ steps.review.outputs.verdict }}** · media in the [run artifact](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+            [ -f out/review.md ] && { echo; cat out/review.md; }
+          } > "$RUNNER_TEMP/comment.md"
+          pr="${{ github.event.pull_request.number }}"
+          id="$(gh api "repos/${{ github.repository }}/issues/$pr/comments" --paginate --jq '.[] | select(.body | startswith("<!-- usta:showcase -->")) | .id' | head -1)"
+          if [ -n "$id" ]; then gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          else gh pr comment "$pr" --body-file "$RUNNER_TEMP/comment.md"; fi
+
+      - name: Fail when a scenario could not be captured
+        if: steps.capture.outcome == 'failure'
+        run: |
+          echo "::error::Some showcase scenarios failed; see the manifest in the artifact."
+          exit 1
