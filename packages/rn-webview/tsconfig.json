@@ -22,9 +22,10 @@
   "include": [
     "src"
   ],
-  // The mekik drift guard needs the DOM lib and source-resolved workspace
+  // The mekik and speech drift guards need the DOM lib and source-resolved workspace
   // packages — it runs in its own pass, see tsconfig.compat.json.
   "exclude": [
-    "src/bridge/__tests__/mekikSpecCompat.test.ts"
+    "src/bridge/__tests__/mekikSpecCompat.test.ts",
+    "src/speech/__tests__/speechTypesCompat.test.ts"
   ]
 }

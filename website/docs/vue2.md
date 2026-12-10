@@ -76,6 +76,7 @@ export default {
 | `connector` | `string \| IConnector` | A registered connector name, or an `IConnector` instance to register (if not already registered) and activate. |
 | `extensions` | `IExtension[]` | [Extensions](./extensions.md) to install. Names already in `ExtensionRegistry` are skipped. |
 | `theme` | `DeepPartial<ThemeConfig>` | [Theme](./theming.md) overrides, deep-merged over the default theme. |
+| `voice` | `VoiceConfig` | [Voice](./voice.md) settings, shorthand for `theme.voice`. Applied after `theme`, so it wins when both set a field. |
 | `locale` | `string` | Initial language (e.g. `"tr"`), skipping browser detection. |
 | `i18n` | `Record<string, unknown>` | Flat [translation](./i18n.md) overrides, applied to every registered language. |
 | `components` | `boolean` | Register `ChatIva`, `ChatBotButton` and `GenUIMessage` globally. Default `true`. |
@@ -120,6 +121,16 @@ The connector and `fullscreen-only` are written to the shared `chatStore` before
 | `widget-close` | — | `EventBus` `widget_closed` |
 | `feedback` | `{ messageId, feedback }` | DOM `chativa-feedback` event (like / dislike) |
 | `reset` | — | DOM `chativa-reset` event (conversation reset after a [survey](./survey.md)) |
+| `voice-mode-start` | `{ lang }` | `EventBus` `voice_mode_started` |
+| `voice-mode-end` | `{ reason }` | `EventBus` `voice_mode_ended` |
+| `voice-message-sent` | `{ messageId, durationMs, mimeType }` | `EventBus` `voice_message_sent` |
+| `voice-transcript` | `{ text }` | `EventBus` `voice_transcript` |
+| `voice-choice-select` | `{ label, value }` | `EventBus` `voice_choice_selected` |
+| `voice-tool-invoke` | `{ name, args }` | `EventBus` `voice_tool_invoked` |
+| `voice-error` | `{ reason, source? }` | `EventBus` `voice_error` |
+| `voice-handoff` | `{ reason? }` | `EventBus` `voice_handoff` |
+| `read-aloud-start` | `{ messageId }` | `EventBus` `voice_read_aloud_started` |
+| `read-aloud-end` | `{ messageId }` | `EventBus` `voice_read_aloud_ended` |
 
 The default slot is passed through to `<chat-iva>`.
 
@@ -167,6 +178,41 @@ export default {
   },
 };
 ```
+
+## Voice
+
+Turn on or tune the [voice features](./voice.md) with the plugin's `voice` option, and listen to the `voice-*` / `read-aloud-*` events on `<ChatIva>` (see the table above):
+
+```js
+Vue.use(Chativa, {
+  connector: "dummy",
+  voice: { readAloud: true, listenMode: "push" },
+});
+```
+
+```vue
+<ChatIva @voice-transcript="onTranscript" @voice-error="onVoiceError" />
+```
+
+`useChativaVoice()` returns the voice-mode state as computed refs (`state`, `active`, `phase`, `readAloudMessageId`) plus the actions of the [`context.voice`](./voice.md#from-a-connector-contextvoice) facade (`start`, `end`, `speak`, `showChoices`, `showCard`, `setLanguage`, …) and `stopReadAloud()`. Call it from `setup()`. Like `useChativaEvent`, it subscribes in `onMounted`, so it is safe during server rendering:
+
+```js
+import { useChativaVoice } from "@chativa/vue2";
+
+export default {
+  setup() {
+    const voice = useChativaVoice();
+    return { voice };
+  },
+};
+```
+
+```vue
+<button v-if="voice.active.value" @click="voice.end()">Stop ({{ voice.phase.value }})</button>
+<button v-else @click="voice.start()">Talk</button>
+```
+
+`start()` resolves `false` when no widget is mounted or speech recognition is unavailable. The other actions do nothing while voice mode is closed.
 
 ## Nuxt 2
 

@@ -11,6 +11,7 @@ import {
   useChat,
   useMessages,
   useGenUIStream,
+  useChativaVoice,
 } from "../index";
 
 function makeFakeConnector(name: string): IConnector {
@@ -63,5 +64,20 @@ describe("server rendering (Nuxt / Vite SSR)", () => {
     expect(ConnectorRegistry.has("vue-ssr-plugin-connector")).toBe(false);
     expect(chatStore.getState().theme.colors.primary).not.toBe("#000001");
     expect(chatStore.getState().isFullscreen).toBe(false);
+  });
+
+  it("renders useChativaVoice's initial state and ignores the plugin's voice option", async () => {
+    const app = createSSRApp({
+      setup() {
+        const voice = useChativaVoice();
+        return () => h("p", `${voice.active.value}/${voice.phase.value}`);
+      },
+    });
+    app.use(ChativaPlugin, { voice: { lang: "xx-SSR" } });
+
+    const html = await renderToString(app);
+
+    expect(html).toContain("<p>false/idle</p>");
+    expect(chatStore.getState().theme.voice?.lang).not.toBe("xx-SSR");
   });
 });

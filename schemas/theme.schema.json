@@ -145,7 +145,49 @@
         "emoji":               { "type": "string", "description": "Chat input emoji picker toggle icon." },
         "attach":              { "type": "string", "description": "Chat input file attach icon." },
         "maximizeFullscreen":  { "type": "string", "description": "Header \u201center fullscreen\u201d icon." },
-        "minimizeFullscreen":  { "type": "string", "description": "Header \u201cexit fullscreen\u201d icon." }
+        "minimizeFullscreen":  { "type": "string", "description": "Header \u201cexit fullscreen\u201d icon." },
+        "microphone":          { "type": "string", "description": "Chat input voice-message (record) icon." },
+        "voiceMode":           { "type": "string", "description": "Chat input voice-mode icon." },
+        "dictation":           { "type": "string", "description": "Chat input dictation (speech-to-text) icon." },
+        "readAloud":           { "type": "string", "description": "Message action “read aloud” icon." }
+      }
+    },
+
+    "voice": {
+      "type": "object",
+      "description": "Voice messages and voice conversation mode. Each feature shows only when the connector supports it (IConnector.sendAudio / IConnector.startVoiceSession, narrowed by onCapabilities) and the browser can record / recognise speech. These switches can only turn a supported feature off.",
+      "additionalProperties": false,
+      "properties": {
+        "messages":            { "type": "boolean", "default": true, "description": "Microphone button that records and sends voice messages." },
+        "mode":                { "type": "boolean", "default": true, "description": "Voice conversation mode button and screen." },
+        "dictation":           { "type": "boolean", "default": true, "description": "Speech-to-text button that types what the user says into the input. Off unless the connector opts in (onCapabilities announces dictation: true); this switch can then turn it off." },
+        "lang":                { "type": "string", "description": "BCP-47 language for recognition and speech. Defaults to the active UI locale." },
+        "rate":                { "type": "number", "minimum": 0.5, "maximum": 2, "default": 1, "description": "Speaking rate." },
+        "pitch":               { "type": "number", "minimum": 0, "maximum": 2, "default": 1, "description": "Speaking pitch." },
+        "voiceName":           { "type": "string", "description": "Synthesizer voice name (e.g. a SpeechSynthesisVoice.name)." },
+        "maxRecordingSeconds": { "type": "number", "minimum": 1, "default": 120, "description": "Longest voice message in seconds; recording stops there." },
+        "autoListen":          { "type": "boolean", "default": true, "description": "Re-open the microphone after each spoken reply." },
+        "speakChoices":        { "type": "boolean", "default": true, "description": "Read choices (quick replies, buttons) aloud as well as showing them." },
+        "showCaptions":        { "type": "boolean", "default": true, "description": "Show the assistant's words as captions." },
+        "showTranscript":      { "type": "boolean", "default": true, "description": "Show what the user is saying while they speak." },
+        "sendTools":           { "type": "boolean", "default": true, "description": "Send the voice-mode accessibility tools (voice_show_choices, voice_show_caption, \u2026) to the connector." },
+        "readAloud":           { "type": "boolean", "default": false, "description": "Read-aloud action on bot messages in the text chat. Needs only a speech synthesizer, no connector support." },
+        "listenMode":          { "type": "string", "enum": ["auto", "push"], "default": "auto", "description": "How the microphone opens in voice mode: auto re-opens it after every reply; push is push-to-talk (hold the orb or Space)." },
+        "bargeIn":             { "type": "boolean", "default": false, "description": "Keep listening while the assistant speaks and stop it when the user talks over it. Best with headphones or echo cancellation." },
+        "languages":           { "type": "array", "items": { "type": "string" }, "description": "Languages (BCP-47) offered in the voice-mode settings. Defaults to only the active one." },
+        "showSettings":        { "type": "boolean", "default": true, "description": "Settings button (language, voice) on the voice screen." },
+        "showHistory":         { "type": "boolean", "default": true, "description": "Show-conversation drawer with the recent turns on the voice screen." },
+        "visualizer":          { "type": "boolean", "default": true, "description": "Animate the voice-mode orb with the live microphone level." },
+        "character": {
+          "type": "object",
+          "description": "Character shown in the voice-mode screen (top end by default). The voice_set_character tool overrides it per session.",
+          "additionalProperties": false,
+          "properties": {
+            "name":     { "type": "string", "description": "Display name, e.g. \"Ava\"." },
+            "subtitle": { "type": "string", "description": "Second line, e.g. \"Support assistant\"." },
+            "avatar":   { "type": "string", "description": "Avatar image URL." }
+          }
+        }
       }
     }
 

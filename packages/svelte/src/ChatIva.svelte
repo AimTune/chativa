@@ -40,6 +40,16 @@
     onsurveysubmit,
     onwidgetopen,
     onwidgetclose,
+    onvoicemodestart,
+    onvoicemodeend,
+    onvoicemessagesent,
+    onvoicetranscript,
+    onvoicechoiceselect,
+    onvoicetoolinvoke,
+    onvoiceerror,
+    onvoicehandoff,
+    onreadaloudstart,
+    onreadaloudend,
   }: Props = $props();
 
   let loaded = $state(false);
@@ -56,6 +66,16 @@
     surveysubmit: SurveyPayload;
     widgetopen: undefined;
     widgetclose: undefined;
+    voicemodestart: EventBusPayloadMap["voice_mode_started"];
+    voicemodeend: EventBusPayloadMap["voice_mode_ended"];
+    voicemessagesent: EventBusPayloadMap["voice_message_sent"];
+    voicetranscript: EventBusPayloadMap["voice_transcript"];
+    voicechoiceselect: EventBusPayloadMap["voice_choice_selected"];
+    voicetoolinvoke: EventBusPayloadMap["voice_tool_invoked"];
+    voiceerror: EventBusPayloadMap["voice_error"];
+    voicehandoff: EventBusPayloadMap["voice_handoff"];
+    readaloudstart: EventBusPayloadMap["voice_read_aloud_started"];
+    readaloudend: EventBusPayloadMap["voice_read_aloud_ended"];
   }>();
 
   // `$effect.pre` runs on the client only, before the DOM is updated — so
@@ -109,6 +129,46 @@
     on("widget_closed", () => {
       onwidgetclose?.();
       dispatch("widgetclose");
+    });
+    on("voice_mode_started", (payload) => {
+      onvoicemodestart?.(payload);
+      dispatch("voicemodestart", payload);
+    });
+    on("voice_mode_ended", (payload) => {
+      onvoicemodeend?.(payload);
+      dispatch("voicemodeend", payload);
+    });
+    on("voice_message_sent", (payload) => {
+      onvoicemessagesent?.(payload);
+      dispatch("voicemessagesent", payload);
+    });
+    on("voice_transcript", (payload) => {
+      onvoicetranscript?.(payload);
+      dispatch("voicetranscript", payload);
+    });
+    on("voice_choice_selected", (payload) => {
+      onvoicechoiceselect?.(payload);
+      dispatch("voicechoiceselect", payload);
+    });
+    on("voice_tool_invoked", (payload) => {
+      onvoicetoolinvoke?.(payload);
+      dispatch("voicetoolinvoke", payload);
+    });
+    on("voice_error", (payload) => {
+      onvoiceerror?.(payload);
+      dispatch("voiceerror", payload);
+    });
+    on("voice_handoff", (payload) => {
+      onvoicehandoff?.(payload);
+      dispatch("voicehandoff", payload);
+    });
+    on("voice_read_aloud_started", (payload) => {
+      onreadaloudstart?.(payload);
+      dispatch("readaloudstart", payload);
+    });
+    on("voice_read_aloud_ended", (payload) => {
+      onreadaloudend?.(payload);
+      dispatch("readaloudend", payload);
     });
     on("connector_status_changed", (payload) => {
       if (payload.status === "connected") {

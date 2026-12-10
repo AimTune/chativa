@@ -61,6 +61,7 @@ const sidebars: SidebarsConfig = {
       items: [
         "survey",
         "message-actions",
+        "voice",
         "multi-conversation",
         "i18n",
       ],

@@ -107,5 +107,71 @@
     "summary_other": "{{count}} operaciones",
     "failed": "Fallidas: {{count}}",
     "ariaToggle": "Mostrar u ocultar los detalles de las llamadas a herramientas"
+  },
+  "voice": {
+    "choicesSpoken": "Opciones: {{choices}}.",
+    "dictation": {
+      "start": "Dictar (voz a texto)",
+      "stop": "Detener dictado",
+      "listening": "Escuchando… habla ahora"
+    },
+    "message": {
+      "label": "Mensaje de voz, {{duration}}",
+      "play": "Reproducir mensaje de voz",
+      "pause": "Pausar mensaje de voz",
+      "readAloud": "Leer en voz alta",
+      "stopReading": "Dejar de leer",
+      "speed": "Velocidad de reproducción {{speed}}×"
+    },
+    "record": {
+      "start": "Grabar un mensaje de voz",
+      "recording": "Grabando…",
+      "elapsed": "{{time}} de {{max}}",
+      "send": "Enviar mensaje de voz",
+      "cancel": "Descartar grabación",
+      "holdHint": "Suelta para enviar · desliza arriba para bloquear · desliza a la izquierda para cancelar",
+      "locked": "Grabación bloqueada"
+    },
+    "mode": {
+      "start": "Iniciar modo de voz",
+      "title": "Modo de voz",
+      "end": "Salir del modo de voz",
+      "mute": "Silenciar micrófono",
+      "unmute": "Activar micrófono",
+      "listen": "Toca para hablar",
+      "stopListening": "Dejar de escuchar",
+      "interrupt": "Interrumpir y hablar",
+      "choices": "Opciones",
+      "yes": "Sí",
+      "no": "No",
+      "handoff": "Te estamos conectando con una persona…",
+      "settings": "Ajustes de voz",
+      "closeSettings": "Cerrar ajustes",
+      "language": "Idioma",
+      "voice": "Voz",
+      "defaultVoice": "Voz predeterminada",
+      "showHistory": "Mostrar conversación",
+      "hideHistory": "Ocultar conversación",
+      "history": "Conversación",
+      "historyEmpty": "Aún no se ha dicho nada.",
+      "you": "Tú",
+      "assistant": "Asistente",
+      "holdToTalk": "Mantén pulsado para hablar",
+      "progress": "Paso {{step}} de {{total}}"
+    },
+    "phase": {
+      "idle": "Toca para hablar",
+      "listening": "Escuchando…",
+      "processing": "Pensando…",
+      "speaking": "Hablando…",
+      "muted": "Micrófono desactivado"
+    },
+    "error": {
+      "notAllowed": "Se denegó el acceso al micrófono. Permítelo en la configuración del navegador.",
+      "unsupported": "Tu navegador no admite la entrada de voz.",
+      "network": "No se puede acceder al servicio de voz. Comprueba tu conexión.",
+      "noSpeech": "No he oído nada. Toca para intentarlo de nuevo.",
+      "generic": "Algo salió mal con la voz. Inténtalo de nuevo."
+    }
   }
 }

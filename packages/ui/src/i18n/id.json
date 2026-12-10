@@ -103,5 +103,71 @@
     "summary_other": "{{count}} operasi",
     "failed": "{{count}} gagal",
     "ariaToggle": "Tampilkan atau sembunyikan detail panggilan alat"
+  },
+  "voice": {
+    "choicesSpoken": "Pilihan: {{choices}}.",
+    "dictation": {
+      "start": "Dikte (ucapan ke teks)",
+      "stop": "Hentikan dikte",
+      "listening": "Mendengarkan… bicaralah sekarang"
+    },
+    "message": {
+      "label": "Pesan suara, {{duration}}",
+      "play": "Putar pesan suara",
+      "pause": "Jeda pesan suara",
+      "readAloud": "Bacakan",
+      "stopReading": "Berhenti membaca",
+      "speed": "Kecepatan putar {{speed}}×"
+    },
+    "record": {
+      "start": "Rekam pesan suara",
+      "recording": "Merekam…",
+      "elapsed": "{{time}} dari {{max}}",
+      "send": "Kirim pesan suara",
+      "cancel": "Buang rekaman",
+      "holdHint": "Lepas untuk mengirim · geser ke atas untuk mengunci · geser ke kiri untuk membatalkan",
+      "locked": "Rekaman terkunci"
+    },
+    "mode": {
+      "start": "Mulai mode suara",
+      "title": "Mode suara",
+      "end": "Akhiri mode suara",
+      "mute": "Bisukan mikrofon",
+      "unmute": "Nyalakan mikrofon",
+      "listen": "Ketuk untuk bicara",
+      "stopListening": "Berhenti mendengarkan",
+      "interrupt": "Sela dan bicara",
+      "choices": "Daftar pilihan",
+      "yes": "Ya",
+      "no": "Tidak",
+      "handoff": "Menghubungkan Anda dengan petugas…",
+      "settings": "Pengaturan suara",
+      "closeSettings": "Tutup pengaturan",
+      "language": "Bahasa",
+      "voice": "Suara",
+      "defaultVoice": "Suara default",
+      "showHistory": "Tampilkan percakapan",
+      "hideHistory": "Sembunyikan percakapan",
+      "history": "Percakapan",
+      "historyEmpty": "Belum ada yang diucapkan.",
+      "you": "Anda",
+      "assistant": "Asisten",
+      "holdToTalk": "Tahan untuk bicara",
+      "progress": "Langkah {{step}} dari {{total}}"
+    },
+    "phase": {
+      "idle": "Ketuk untuk bicara",
+      "listening": "Mendengarkan…",
+      "processing": "Berpikir…",
+      "speaking": "Berbicara…",
+      "muted": "Mikrofon mati"
+    },
+    "error": {
+      "notAllowed": "Akses mikrofon ditolak. Izinkan di pengaturan browser.",
+      "unsupported": "Browser Anda tidak mendukung input suara.",
+      "network": "Layanan suara tidak dapat dijangkau. Periksa koneksi Anda.",
+      "noSpeech": "Saya tidak mendengar apa pun. Ketuk untuk mencoba lagi.",
+      "generic": "Terjadi masalah pada suara. Silakan coba lagi."
+    }
   }
 }

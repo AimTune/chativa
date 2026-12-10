@@ -7,6 +7,12 @@ import type {
   ThemeConfig,
   ToolCall,
 } from "@chativa/core";
+import type {
+  NativeSpeechErrorReason,
+  NativeSpeechRecognizeOptions,
+  NativeSpeechSynthesizeOptions,
+  NativeSpeechVoice,
+} from "../speech/types";
 
 /**
  * Built-in connector types the bootstrap page knows how to load from a CDN
@@ -138,7 +144,22 @@ export type BridgeOutMessage =
   | { type: "genui_stream_completed"; payload: { streamId: string } }
   | { type: "tool_call_updated"; payload: ToolCall }
   | { type: "auth_error"; payload: { code: string; message: string } }
-  | { type: "error"; payload: { message: string } };
+  | { type: "error"; payload: { message: string } }
+  | SpeechBridgeOutMessage;
+
+/**
+ * Sent by the page-side speech providers `buildBootstrapHtml` installs when a
+ * native speech bridge is configured. `<ChativaWebView>` routes these to its
+ * `speechBridge` prop; they never reach a callback prop. `sessionId` ties a
+ * recognition session's results to the `start` that opened it, so late
+ * results from an aborted session are dropped.
+ */
+export type SpeechBridgeOutMessage =
+  | { type: "speech_recognition_start"; payload: NativeSpeechRecognizeOptions & { sessionId: number } }
+  | { type: "speech_recognition_stop"; payload: { sessionId: number } }
+  | { type: "speech_recognition_abort"; payload: { sessionId: number } }
+  | { type: "speech_synthesis_speak"; payload: NativeSpeechSynthesizeOptions & { id: number; text: string } }
+  | { type: "speech_synthesis_cancel" };
 
 // ── Inbound: React Native -> WebView ───────────────────────────────────────
 
@@ -146,4 +167,16 @@ export type BridgeInMessage =
   | { type: "set_theme"; payload: DeepPartial<ThemeConfig> }
   | { type: "send_message"; payload: { text: string; markdown?: boolean } }
   | { type: "open_widget" }
-  | { type: "close_widget" };
+  | { type: "close_widget" }
+  | SpeechBridgeInMessage;
+
+/** Native speech bridge replies, sent by `<ChativaWebView>` itself. */
+export type SpeechBridgeInMessage =
+  | { type: "speech_recognition_result"; payload: { sessionId: number; text: string; final: boolean } }
+  | {
+      type: "speech_recognition_error";
+      payload: { sessionId: number; reason: NativeSpeechErrorReason; message?: string };
+    }
+  | { type: "speech_recognition_end"; payload: { sessionId: number } }
+  | { type: "speech_synthesis_done"; payload: { id: number } }
+  | { type: "speech_synthesis_voices"; payload: { voices: NativeSpeechVoice[] } };

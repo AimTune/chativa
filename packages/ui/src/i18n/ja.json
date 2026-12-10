@@ -103,5 +103,71 @@
     "summary_other": "{{count}} 件の操作",
     "failed": "{{count}} 件失敗",
     "ariaToggle": "ツール呼び出しの詳細を表示／非表示"
+  },
+  "voice": {
+    "choicesSpoken": "選択肢: {{choices}}。",
+    "dictation": {
+      "start": "音声入力(音声をテキストに)",
+      "stop": "音声入力を停止",
+      "listening": "聞いています…話してください"
+    },
+    "message": {
+      "label": "ボイスメッセージ、{{duration}}",
+      "play": "ボイスメッセージを再生",
+      "pause": "ボイスメッセージを一時停止",
+      "readAloud": "読み上げ",
+      "stopReading": "読み上げを停止",
+      "speed": "再生速度 {{speed}}×"
+    },
+    "record": {
+      "start": "ボイスメッセージを録音",
+      "recording": "録音中…",
+      "elapsed": "{{time}} / {{max}}",
+      "send": "ボイスメッセージを送信",
+      "cancel": "録音を破棄",
+      "holdHint": "離して送信 · 上にスライドでロック · 左にスライドでキャンセル",
+      "locked": "録音をロックしました"
+    },
+    "mode": {
+      "start": "音声モードを開始",
+      "title": "音声モード",
+      "end": "音声モードを終了",
+      "mute": "マイクをミュート",
+      "unmute": "マイクをオン",
+      "listen": "タップして話す",
+      "stopListening": "聞き取りを停止",
+      "interrupt": "割り込んで話す",
+      "choices": "選択肢一覧",
+      "yes": "はい",
+      "no": "いいえ",
+      "handoff": "担当者におつなぎしています…",
+      "settings": "音声設定",
+      "closeSettings": "設定を閉じる",
+      "language": "言語",
+      "voice": "音声",
+      "defaultVoice": "既定の音声",
+      "showHistory": "会話を表示",
+      "hideHistory": "会話を隠す",
+      "history": "会話",
+      "historyEmpty": "まだ何も話されていません。",
+      "you": "あなた",
+      "assistant": "アシスタント",
+      "holdToTalk": "長押しで話す",
+      "progress": "ステップ {{step}}/{{total}}"
+    },
+    "phase": {
+      "idle": "タップして話す",
+      "listening": "聞いています…",
+      "processing": "考えています…",
+      "speaking": "話しています…",
+      "muted": "マイクオフ"
+    },
+    "error": {
+      "notAllowed": "マイクへのアクセスが拒否されました。ブラウザの設定で許可してください。",
+      "unsupported": "お使いのブラウザは音声入力に対応していません。",
+      "network": "音声サービスに接続できません。接続を確認してください。",
+      "noSpeech": "何も聞こえませんでした。タップしてもう一度お試しください。",
+      "generic": "音声で問題が発生しました。もう一度お試しください。"
+    }
   }
 }

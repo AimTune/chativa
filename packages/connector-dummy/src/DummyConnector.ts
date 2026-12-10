@@ -17,6 +17,7 @@ import type {
   ToolCallHandler,
   CapabilitiesHandler,
   ConnectorCapabilities,
+  VoiceSession,
 } from "@chativa/core";
 import type { OutgoingMessage } from "@chativa/core";
 
@@ -126,6 +127,9 @@ export class DummyConnector implements IConnector {
   /** Ids already emitted by rule responses — used to avoid id collisions. */
   private readonly _emittedRuleIds = new Set<string>();
   private _ruleEmitSeq = 0;
+  /** The open voice session (voice mode), if any. */
+  private _voiceSession: VoiceSession | null = null;
+  private _audioTranscriptHandler: ((messageId: string, transcript: string) => void) | null = null;
 
   // ── Multi-conversation demo state ─────────────────────────────────────
 
@@ -304,6 +308,12 @@ export class DummyConnector implements IConnector {
     const rule = this._findRule(message, text);
     if (rule) {
       this._runRule(rule, message);
+      return;
+    }
+
+    // Voice mode: answer spoken turns with the voice-tool demos.
+    if (this._voiceSession && message.data.inputMode === "voice") {
+      this._replyToVoice(message, text.trim());
       return;
     }
 
@@ -1185,6 +1195,15 @@ export class DummyConnector implements IConnector {
   }
 
   receiveComponentEvent(streamId: string, eventType: string, _payload: unknown): void {
+    if (streamId === "voice") {
+      // A component shown on the voice screen (voice_show_component without waitForEvent).
+      if (eventType === "rating_submit") {
+        const stars = Number((_payload as { rating?: number } | null)?.rating) || 0;
+        void this._voiceTool("voice_clear", { targets: ["component"] });
+        this._botSay(`Thanks for the ${stars}-star rating!`);
+      }
+      return;
+    }
     if (eventType === "form_submit") {
       // Simulate server processing then respond with success
       setTimeout(() => {
@@ -1231,13 +1250,18 @@ export class DummyConnector implements IConnector {
 
   onCapabilities(callback: CapabilitiesHandler): void {
     this.capabilitiesHandler = callback;
-    callback({ ...this._capabilities });
+    callback(this._announced());
   }
 
-  /** Simulate the backend changing which message actions it allows. */
+  /** Simulate the backend changing which features it allows. */
   setCapabilities(capabilities: ConnectorCapabilities): void {
     this._capabilities = { ...capabilities };
-    this.capabilitiesHandler?.({ ...this._capabilities });
+    this.capabilitiesHandler?.(this._announced());
+  }
+
+  /** What the simulated backend announces. Dictation is opt-in, and the dummy opts in. */
+  private _announced(): ConnectorCapabilities {
+    return { dictation: true, ...this._capabilities };
   }
 
   /** Replay the last user message; the echo reply is marked "(regenerated)". */
@@ -1308,6 +1332,232 @@ export class DummyConnector implements IConnector {
       hasMore: nextPage < DummyConnector._historyPages.length,
       cursor: nextPage < DummyConnector._historyPages.length ? String(nextPage) : undefined,
     };
+  }
+
+  // ── Voice messages + voice mode ──────────────────────────────────────
+
+  /** The open voice session — its tool definitions and `invokeTool`. Null outside voice mode. */
+  get voiceSession(): VoiceSession | null {
+    return this._voiceSession;
+  }
+
+  /**
+   * Voice message: mark it read and answer with the recording played back as
+   * a bot audio message, so both sides of the audio bubble can be seen.
+   */
+  async sendAudio(audio: Blob, message: OutgoingMessage): Promise<void> {
+    const durationMs = Number(message.data.durationMs) || 0;
+    const mimeType = typeof message.data.mimeType === "string" ? message.data.mimeType : audio.type;
+    console.log(`[DummyConnector] Voice message received — ${durationMs} ms, ${mimeType}, ${audio.size} bytes`);
+    this.typingHandler?.(true);
+    setTimeout(() => {
+      this.typingHandler?.(false);
+      this.statusHandler?.(message.id, "read" as MessageStatus);
+      this.messageHandler?.({
+        id: `dummy-audio-reply-${Date.now()}`,
+        type: "audio",
+        data: {
+          url: typeof URL.createObjectURL === "function" ? URL.createObjectURL(audio) : "",
+          mimeType,
+          durationMs,
+          transcript: `Echo of your ${(durationMs / 1000).toFixed(1)} s voice message.`,
+        },
+        timestamp: Date.now(),
+      });
+    }, this.replyDelay);
+    // Server-side speech-to-text arrives a moment later and fills in the user's bubble.
+    setTimeout(() => {
+      this._audioTranscriptHandler?.(
+        message.id,
+        `(dummy transcript of your ${(durationMs / 1000).toFixed(1)} s recording)`,
+      );
+    }, this.replyDelay + 600);
+  }
+
+  /** Transcripts for the user's voice messages (server-side speech-to-text). */
+  onAudioTranscript(callback: (messageId: string, transcript: string) => void): void {
+    this._audioTranscriptHandler = callback;
+  }
+
+  /**
+   * Voice mode opened. A real connector would forward `session.tools` to its
+   * backend; the dummy keeps the session and plays the backend itself — it
+   * sets the character, greets, and answers spoken turns with tool calls.
+   */
+  async startVoiceSession(session: VoiceSession): Promise<void> {
+    this._voiceSession = session;
+    console.log(
+      "[DummyConnector] Voice session started — tools:",
+      session.tools.map((t) => t.name),
+    );
+    await this._voiceTool("voice_set_character", {
+      name: "Ava",
+      subtitle: "Dummy voice assistant",
+    });
+    await this._voiceTool("voice_set_context", { data: { turn: 0 } });
+    this._botSay(
+      `Hi, I'm Ava. Try "options", "pick", "order", "confirm", "date", "rate", "code", "banner", "agent" or "goodbye".`,
+    );
+  }
+
+  async endVoiceSession(): Promise<void> {
+    console.log("[DummyConnector] Voice session ended");
+    this._voiceSession = null;
+  }
+
+  /** Invoke a voice tool when the session offers it; resolves undefined otherwise. */
+  private async _voiceTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+    const session = this._voiceSession;
+    if (!session || !session.tools.some((t) => t.name === name)) return undefined;
+    try {
+      return await session.invokeTool(name, args);
+    } catch (err) {
+      console.warn(`[DummyConnector] voice tool ${name} failed:`, err);
+      return undefined;
+    }
+  }
+
+  /** A bot text reply after the usual typing delay. */
+  private _botSay(text: string, extra: Partial<IncomingMessage> = {}, delay = this.replyDelay): void {
+    this.typingHandler?.(true);
+    setTimeout(() => {
+      this.typingHandler?.(false);
+      this.messageHandler?.({
+        id: `dummy-voice-${Date.now()}-${++this._ruleEmitSeq}`,
+        type: "text",
+        data: { text },
+        timestamp: Date.now(),
+        ...extra,
+      });
+    }, delay);
+  }
+
+  private _voiceTurn = 0;
+
+  /** Scripted voice-mode replies that exercise each voice tool. */
+  private _replyToVoice(message: OutgoingMessage, text: string): void {
+    this.statusHandler?.(message.id, "read" as MessageStatus);
+    void this._voiceTool("voice_set_context", { data: { turn: ++this._voiceTurn } });
+    const said = text.toLocaleLowerCase();
+
+    if (/\b(bye|goodbye)\b|güle|hoşça|bitir|kapat/.test(said)) {
+      this._botSay("Goodbye! Closing voice mode.");
+      setTimeout(() => void this._voiceTool("voice_end_session", { reason: "user said goodbye" }), this.replyDelay + 2500);
+      return;
+    }
+    if (/option|choice|menu|seçenek|yemek/.test(said)) {
+      if (this._voiceSession?.tools.length) {
+        void this._voiceTool("voice_show_choices", {
+          prompt: "What would you like to eat?",
+          choices: [{ label: "Pizza" }, { label: "Burger" }, { label: "Salad" }],
+        });
+      } else {
+        this._botSay("What would you like to eat?", {
+          actions: [{ label: "Pizza" }, { label: "Burger" }, { label: "Salad" }],
+        });
+      }
+      return;
+    }
+    if (/\bpick\b|wait|bekle/.test(said)) {
+      void (async () => {
+        const result = (await this._voiceTool("voice_show_choices", {
+          prompt: "Which size?",
+          choices: [{ label: "Small" }, { label: "Medium" }, { label: "Large" }],
+          waitForChoice: true,
+        })) as { choice?: { label: string } | null } | undefined;
+        const picked = result?.choice?.label;
+        this._botSay(picked ? `${picked} it is — the tool returned your choice.` : "No size picked.");
+      })();
+      return;
+    }
+    if (/quick|hızlı/.test(said)) {
+      this._botSay("These are quick replies on a normal message:", {
+        actions: [{ label: "Yes" }, { label: "No" }, { label: "Maybe" }],
+      });
+      return;
+    }
+    if (/\border|sipariş/.test(said) && !/confirm|onay/.test(said)) {
+      void (async () => {
+        await this._voiceTool("voice_set_progress", { step: 2, total: 3, label: "Review your order" });
+        await this._voiceTool("voice_show_card", {
+          title: "Order #4821",
+          subtitle: "Pizza Margherita · Large",
+          image: "https://picsum.photos/seed/chativa-pizza/320/180",
+          imageAlt: "A pizza",
+          fields: [
+            { label: "Delivery", value: "25–35 min" },
+            { label: "Total", value: "$14.90" },
+          ],
+        });
+      })();
+      this._botSay("Here is your order. Say \"confirm\" to place it.");
+      return;
+    }
+    if (/confirm|onay/.test(said)) {
+      void (async () => {
+        const result = (await this._voiceTool("voice_confirm", { question: "Shall I place the order?" })) as
+          | { confirmed: boolean | null; answer: string }
+          | undefined;
+        if (result?.confirmed === true) {
+          await this._voiceTool("voice_set_progress", { step: 3, total: 3, label: "Order placed" });
+          await this._voiceTool("voice_show_banner", { text: "Order placed", tone: "success", durationMs: 4000 });
+          this._botSay("Done — your order is on its way.");
+        } else if (result?.confirmed === false) {
+          await this._voiceTool("voice_clear", { targets: ["card", "progress"] });
+          this._botSay("Okay, I cancelled it.");
+        } else {
+          this._botSay(`I wasn't sure what "${result?.answer ?? ""}" meant, so I left the order as it is.`);
+        }
+      })();
+      return;
+    }
+    if (/\bdate\b|tarih|randevu/.test(said)) {
+      void (async () => {
+        await this._voiceTool("voice_clear", { targets: ["card", "progress"] });
+        const result = (await this._voiceTool("voice_show_component", {
+          component: "genui-date-picker",
+          props: { label: "Pick a day for your appointment" },
+          waitForEvent: true,
+        })) as { payload?: { date?: string }; cancelled?: boolean } | undefined;
+        await this._voiceTool("voice_clear", { targets: ["component"] });
+        const date = result?.payload?.date;
+        this._botSay(date ? `Booked for ${date}.` : "No date picked.");
+      })().catch(() => this._botSay("The date picker needs @chativa/genui on the page."));
+      this._botSay("Pick a day on the screen.");
+      return;
+    }
+    if (/\brate\b|puan/.test(said)) {
+      void this._voiceTool("voice_show_component", {
+        component: "genui-rating",
+        props: { title: "How was this conversation?" },
+      });
+      this._botSay("Tap the stars to rate me.");
+      return;
+    }
+    if (/banner|bildirim/.test(said)) {
+      void this._voiceTool("voice_show_banner", { text: "Searching flights…", tone: "info", durationMs: 4000 });
+      this._botSay("That status line at the top came from the voice_show_banner tool.");
+      return;
+    }
+    if (/\b(agent|human|person)\b|temsilci|insan/.test(said)) {
+      void this._voiceTool("voice_handoff", {
+        message: "Connecting you to a person. One moment.",
+        reason: "user asked for a human",
+      });
+      this._botSay("Hi, I'm Sam from support (a dummy agent). How can I help?", {}, this.replyDelay + 4000);
+      return;
+    }
+    if (/clear|temizle/.test(said)) {
+      void this._voiceTool("voice_clear", {});
+      this._botSay("Screen cleared.");
+      return;
+    }
+    if (/code|kod/.test(said)) {
+      void this._voiceTool("voice_show_caption", { text: "ORDER-4821", speak: false });
+      this._botSay("Your order code is on the screen: ORDER 4 8 2 1.", {}, this.replyDelay);
+      return;
+    }
+    this._botSay(`You said: ${text}`);
   }
 
   // ── Multi-conversation (IConnector optional methods) ──────────────────

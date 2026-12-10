@@ -27,6 +27,16 @@ import { useChativaEvent } from "./composables/useChativaEvent";
  * | `widget-close`   | —                                | `EventBus` `widget_closed`                        |
  * | `feedback`       | `{ messageId, feedback }`        | DOM `chativa-feedback` CustomEvent                |
  * | `reset`          | —                                | DOM `chativa-reset` CustomEvent                   |
+ * | `voice-mode-start`    | `{ lang }`                       | `EventBus` `voice_mode_started`             |
+ * | `voice-mode-end`      | `{ reason }`                     | `EventBus` `voice_mode_ended`               |
+ * | `voice-message-sent`  | `{ messageId, durationMs, mimeType }` | `EventBus` `voice_message_sent`        |
+ * | `voice-transcript`    | `{ text }`                       | `EventBus` `voice_transcript`               |
+ * | `voice-choice-select` | `{ label, value }`               | `EventBus` `voice_choice_selected`          |
+ * | `voice-tool-invoke`   | `{ name, args }`                 | `EventBus` `voice_tool_invoked`             |
+ * | `voice-error`         | `{ reason, source? }`            | `EventBus` `voice_error`                    |
+ * | `voice-handoff`       | `{ reason? }`                    | `EventBus` `voice_handoff`                  |
+ * | `read-aloud-start`    | `{ messageId }`                  | `EventBus` `voice_read_aloud_started`       |
+ * | `read-aloud-end`      | `{ messageId }`                  | `EventBus` `voice_read_aloud_ended`         |
  *
  * @example
  * ```vue
@@ -75,6 +85,16 @@ export const ChatIva = defineComponent({
     useChativaEvent("survey_submitted", (payload) => emit("survey-submit", payload));
     useChativaEvent("widget_opened", () => emit("widget-open"));
     useChativaEvent("widget_closed", () => emit("widget-close"));
+    useChativaEvent("voice_mode_started", (payload) => emit("voice-mode-start", payload));
+    useChativaEvent("voice_mode_ended", (payload) => emit("voice-mode-end", payload));
+    useChativaEvent("voice_message_sent", (payload) => emit("voice-message-sent", payload));
+    useChativaEvent("voice_transcript", (payload) => emit("voice-transcript", payload));
+    useChativaEvent("voice_choice_selected", (payload) => emit("voice-choice-select", payload));
+    useChativaEvent("voice_tool_invoked", (payload) => emit("voice-tool-invoke", payload));
+    useChativaEvent("voice_error", (payload) => emit("voice-error", payload));
+    useChativaEvent("voice_handoff", (payload) => emit("voice-handoff", payload));
+    useChativaEvent("voice_read_aloud_started", (payload) => emit("read-aloud-start", payload));
+    useChativaEvent("voice_read_aloud_ended", (payload) => emit("read-aloud-end", payload));
     useChativaEvent("connector_status_changed", (payload) => {
       if (payload.status === "connected") emit("connect");
       else if (payload.status === "disconnected" || payload.status === "error") emit("disconnect", payload);

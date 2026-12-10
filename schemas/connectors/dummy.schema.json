@@ -18,10 +18,13 @@
     "capabilities": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Simulated backend permissions for the message actions (ConnectorCapabilities), announced through onCapabilities. false hides the action; omit to allow it. Change at runtime with setCapabilities().",
+      "description": "Simulated backend permissions (ConnectorCapabilities), announced through onCapabilities. false hides the feature; omit to allow it. Change at runtime with setCapabilities().",
       "properties": {
-        "regenerate":  { "type": "boolean", "description": "Allow regenerating the latest bot reply." },
-        "editMessage": { "type": "boolean", "description": "Allow editing the latest user message." }
+        "regenerate":   { "type": "boolean", "description": "Allow regenerating the latest bot reply." },
+        "editMessage":  { "type": "boolean", "description": "Allow editing the latest user message." },
+        "voiceMessage": { "type": "boolean", "description": "Allow recording and sending voice messages." },
+        "voiceMode":    { "type": "boolean", "description": "Allow voice conversation mode." },
+        "dictation":    { "type": "boolean", "description": "Offer speech-to-text dictation. The dummy announces true unless this is false." }
       }
     }
   },

@@ -107,5 +107,71 @@
     "summary_other": "{{count}} operações",
     "failed": "Com falha: {{count}}",
     "ariaToggle": "Mostrar ou ocultar os detalhes das chamadas de ferramentas"
+  },
+  "voice": {
+    "choicesSpoken": "Opções: {{choices}}.",
+    "dictation": {
+      "start": "Ditar (voz para texto)",
+      "stop": "Parar ditado",
+      "listening": "Ouvindo… fale agora"
+    },
+    "message": {
+      "label": "Mensagem de voz, {{duration}}",
+      "play": "Reproduzir mensagem de voz",
+      "pause": "Pausar mensagem de voz",
+      "readAloud": "Ler em voz alta",
+      "stopReading": "Parar leitura",
+      "speed": "Velocidade de reprodução {{speed}}×"
+    },
+    "record": {
+      "start": "Gravar uma mensagem de voz",
+      "recording": "Gravando…",
+      "elapsed": "{{time}} de {{max}}",
+      "send": "Enviar mensagem de voz",
+      "cancel": "Descartar gravação",
+      "holdHint": "Solte para enviar · deslize para cima para travar · deslize para a esquerda para cancelar",
+      "locked": "Gravação travada"
+    },
+    "mode": {
+      "start": "Iniciar modo de voz",
+      "title": "Modo de voz",
+      "end": "Encerrar modo de voz",
+      "mute": "Silenciar microfone",
+      "unmute": "Ativar microfone",
+      "listen": "Toque para falar",
+      "stopListening": "Parar de ouvir",
+      "interrupt": "Interromper e falar",
+      "choices": "Escolhas",
+      "yes": "Sim",
+      "no": "Não",
+      "handoff": "Conectando você a uma pessoa…",
+      "settings": "Configurações de voz",
+      "closeSettings": "Fechar configurações",
+      "language": "Idioma",
+      "voice": "Voz",
+      "defaultVoice": "Voz padrão",
+      "showHistory": "Mostrar conversa",
+      "hideHistory": "Ocultar conversa",
+      "history": "Conversa",
+      "historyEmpty": "Nada foi dito ainda.",
+      "you": "Você",
+      "assistant": "Assistente",
+      "holdToTalk": "Segure para falar",
+      "progress": "Etapa {{step}} de {{total}}"
+    },
+    "phase": {
+      "idle": "Toque para falar",
+      "listening": "Ouvindo…",
+      "processing": "Pensando…",
+      "speaking": "Falando…",
+      "muted": "Microfone desligado"
+    },
+    "error": {
+      "notAllowed": "O acesso ao microfone foi negado. Permita nas configurações do navegador.",
+      "unsupported": "Seu navegador não oferece suporte a entrada de voz.",
+      "network": "O serviço de voz está inacessível. Verifique sua conexão.",
+      "noSpeech": "Não ouvi nada. Toque para tentar de novo.",
+      "generic": "Algo deu errado com a voz. Tente novamente."
+    }
   }
 }

@@ -18,4 +18,14 @@
   on:surveysubmit={log}
   on:widgetopen={log}
   on:widgetclose={log}
+  on:voicemodestart={log}
+  on:voicemodeend={log}
+  on:voicemessagesent={log}
+  on:voicetranscript={log}
+  on:voicechoiceselect={log}
+  on:voicetoolinvoke={log}
+  on:voiceerror={log}
+  on:voicehandoff={log}
+  on:readaloudstart={log}
+  on:readaloudend={log}
 />

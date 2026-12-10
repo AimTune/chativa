@@ -53,7 +53,10 @@ Each optional method automatically advertises a feature to the widget:
 | `sendFeedback(id, "like" \| "dislike")` | Like/dislike on bot messages. |
 | `regenerate(messageId)` | Regenerate button on the latest bot reply. |
 | `editMessage(messageId, message)` | Edit button on the latest user message. |
-| `onCapabilities(cb)` | Lets the server switch regenerate / edit off at runtime (`cb({ regenerate: false })`). See [Message actions](../message-actions.md#supporting-them-in-a-connector). |
+| `onCapabilities(cb)` | Lets the server switch regenerate / edit and the voice features off at runtime (`cb({ regenerate: false })`), and opt in to dictation (`cb({ dictation: true })`). See [Message actions](../message-actions.md#supporting-them-in-a-connector) and [Voice](../voice.md#server-controlled-availability). |
+| `sendAudio(audio, message)` | Microphone button that records and sends [voice messages](../voice.md#voice-messages). |
+| `startVoiceSession(session)` / `endVoiceSession()` | Hands-free [voice mode](../voice.md#voice-mode); `session.tools` are the voice tools to forward to the backend. Events from GenUI components on the voice screen arrive in `receiveComponentEvent` with the stream id `"voice"`. |
+| `onAudioTranscript(cb)` | Server-side transcripts for the user's voice messages: call `cb(messageId, transcript)` and the text appears under that message's player. See [Voice → Server transcripts](../voice.md#server-transcripts). |
 | `sendSurvey(payload)` | End-of-conversation survey. |
 | `onToolCall(cb)` | Tool-call activity rows (upserted by `id`); each call expands into a card whose parameters / result / error can be copied. |
 | `onGenUIChunk(cb)` | Streaming GenUI components. |

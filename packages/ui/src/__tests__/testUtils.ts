@@ -12,6 +12,12 @@ import {
   ConnectorRegistry,
   SlashCommandRegistry,
   MessageActionRegistry,
+  SpeechRegistry,
+  VoiceScreenRegistry,
+  voiceStore,
+  getVoiceController,
+  readAloudStore,
+  stopReadAloud,
   DEFAULT_THEME,
   type IConnector,
   type MessageHandler,
@@ -25,7 +31,15 @@ import {
   type Conversation,
   type ToolCallHandler,
   type ToolCall,
+  type ISpeechRecognizer,
+  type ISpeechSynthesizer,
+  type IAudioRecorder,
+  type RecordedAudio,
+  type SpeechError,
+  type SpeechRecognitionResult,
+  type SpeechRecognizeOptions,
 } from "@chativa/core";
+import { registerDefaultSpeechProviders } from "../voice/index";
 
 export type LitLike = HTMLElement & { updateComplete: Promise<unknown> };
 
@@ -171,11 +185,125 @@ export function resetGlobals(): void {
     searchQuery: "",
     activeToolCalls: [],
     messageActionSupport: { regenerate: "unsupported", editMessage: "unsupported" },
+    voiceSupport: { message: "unsupported", mode: "unsupported", dictation: "unsupported" },
   });
+  void getVoiceController()?.end("destroyed");
+  stopReadAloud();
+  readAloudStore.setState({ messageId: null });
+  voiceStore.setState({ lang: "", voiceName: "" });
+  voiceStore.getState().reset();
+  VoiceScreenRegistry.clear();
+  SpeechRegistry.clear();
+  registerDefaultSpeechProviders();
   messageStore.getState().clear();
   conversationStore.getState().setConversations([]);
   conversationStore.getState().setActive(null);
   ConnectorRegistry.clear();
   SlashCommandRegistry.clear();
   MessageActionRegistry.clear();
+}
+
+// ── Speech doubles ─────────────────────────────────────────────────────
+
+export class FakeRecognizer implements ISpeechRecognizer {
+  readonly name = "fake";
+  supported = true;
+  listening = false;
+  lastOptions: SpeechRecognizeOptions | null = null;
+  private _result: ((r: SpeechRecognitionResult) => void) | null = null;
+  private _error: ((e: SpeechError) => void) | null = null;
+  private _end: (() => void) | null = null;
+  start = vi.fn((opts: SpeechRecognizeOptions) => {
+    this.lastOptions = opts;
+    this.listening = true;
+  });
+  stop = vi.fn(() => {
+    this.listening = false;
+    this._end?.();
+  });
+  abort = vi.fn(() => {
+    this.listening = false;
+  });
+  isSupported() {
+    return this.supported;
+  }
+  onResult(cb: (r: SpeechRecognitionResult) => void) {
+    this._result = cb;
+  }
+  onError(cb: (e: SpeechError) => void) {
+    this._error = cb;
+  }
+  onEnd(cb: () => void) {
+    this._end = cb;
+  }
+  /** Simulate hearing `text`; a final result also ends the recognition. */
+  hear(text: string, final = true) {
+    this._result?.({ text, final });
+    if (final) {
+      this.listening = false;
+      this._end?.();
+    }
+  }
+  fail(reason: SpeechError["reason"]) {
+    this.listening = false;
+    this._error?.({ reason });
+    this._end?.();
+  }
+}
+
+export class FakeSynthesizer implements ISpeechSynthesizer {
+  readonly name = "fake";
+  spoken: string[] = [];
+  private _pending: Array<() => void> = [];
+  isSupported() {
+    return true;
+  }
+  speak(text: string): Promise<void> {
+    this.spoken.push(text);
+    return new Promise((resolve) => this._pending.push(resolve));
+  }
+  cancel = vi.fn(() => {
+    const p = this._pending;
+    this._pending = [];
+    p.forEach((r) => r());
+  });
+  /** Finish the utterance currently being spoken. */
+  async finish() {
+    this._pending.shift()?.();
+    await flush();
+  }
+}
+
+export class FakeRecorder implements IAudioRecorder {
+  readonly name = "fake";
+  supported = true;
+  failWith: SpeechError["reason"] | null = null;
+  durationMs = 1500;
+  size = 100;
+  start = vi.fn(async () => {
+    if (this.failWith) throw Object.assign(new Error(this.failWith), { reason: this.failWith });
+  });
+  stop = vi.fn(
+    async (): Promise<RecordedAudio> => ({
+      blob: new Blob([new Uint8Array(this.size)], { type: "audio/webm" }),
+      mimeType: "audio/webm",
+      durationMs: this.durationMs,
+    }),
+  );
+  cancel = vi.fn();
+  getLevel = vi.fn(() => 0.5);
+  isSupported() {
+    return this.supported;
+  }
+}
+
+/** Install speech doubles in SpeechRegistry and return them. */
+export function installFakeSpeech() {
+  const recognizer = new FakeRecognizer();
+  const synthesizer = new FakeSynthesizer();
+  const recorder = new FakeRecorder();
+  SpeechRegistry.setRecognizer(recognizer);
+  SpeechRegistry.setSynthesizer(synthesizer);
+  SpeechRegistry.setRecorder(recorder);
+  return { recognizer, synthesizer, recorder };
 }

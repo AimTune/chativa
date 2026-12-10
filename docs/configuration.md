@@ -80,6 +80,16 @@ Full reference (all fields, defaults, enums, and constraints) lives in the schem
 | `avatar.{bot,user,header,showBot,showUser}` | `string \| boolean` | defaults | Avatars. |
 | `endOfConversationSurvey` | `object` | enabled | See [survey.md](./survey.md). |
 | `messageActions.{copy,codeBlockCopy,regenerate,edit,fallback}` | `boolean` | `true`, except `fallback: false` | Action bar under messages. Regenerate and edit show only when the connector supports them. See [message actions](./message-actions.md). |
+| `voice.{messages,dictation,mode}` | `boolean` | `true` | Voice messages, dictation and voice mode. Each shows only when the connector supports it (dictation is opt-in per connector); `false` hides it. See [voice.md](./voice.md). |
+| `voice.{lang,rate,pitch,voiceName}` | `string \| number` | UI locale, `1`, `1`, none | Recognition / speech language and the synthesizer's rate (0.5–2), pitch (0–2) and voice. |
+| `voice.{autoListen,speakChoices,showCaptions,showTranscript,sendTools}` | `boolean` | `true` | Voice-mode behaviour: reopen the mic after replies, read choices aloud, captions, live transcript, hand the voice tools to the connector. |
+| `voice.maxRecordingSeconds` | `number` | `120` | Longest voice message. |
+| `voice.readAloud` | `boolean` | `false` | "Read aloud" button on bot messages in the text chat. Needs a speech synthesizer, no connector support. See [read aloud](./voice.md#read-aloud). |
+| `voice.listenMode` | `"auto" \| "push"` | `"auto"` | Voice mode listens hands-free (`"auto"`) or only while the user holds the orb or <kbd>Space</kbd> (`"push"`, [push-to-talk](./voice.md#push-to-talk)). |
+| `voice.bargeIn` | `boolean` | `false` | Keep listening while the assistant speaks so the user can [cut in](./voice.md#barge-in). Use with headphones or echo cancellation. |
+| `voice.languages` | `string[]` | the active language | BCP-47 languages offered in the voice-mode [settings](./voice.md#settings-language-and-voice). |
+| `voice.{showSettings,showHistory,visualizer}` | `boolean` | `true` | Voice-screen settings button (language, voice), "Show conversation" drawer, and the orb's microphone-level animation. |
+| `voice.character.{name,subtitle,avatar}` | `string` | none | Character shown on the voice-mode screen. |
 
 ## Setting at runtime
 

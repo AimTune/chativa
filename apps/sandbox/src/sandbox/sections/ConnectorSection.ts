@@ -69,6 +69,13 @@ const CAPABILITIES: { method: keyof IConnector; label: string; doc: string }[] =
   { method: "sendSurvey",          label: "End-of-conversation survey", doc: "Star rating + comment on close." },
   { method: "onGenUIChunk",        label: "GenUI streaming",          doc: "Stream LitElement components inline in messages." },
   { method: "listConversations",   label: "Multi-conversation",       doc: "Conversation list view inside the popup." },
+  { method: "sendAudio",           label: "Voice messages",           doc: "Microphone button that records and sends a voice message." },
+  { method: "startVoiceSession",   label: "Voice mode",               doc: "Hands-free voice conversation screen; receives the voice accessibility tools." },
+];
+
+/** Opt-in features announced through onCapabilities rather than implemented as methods. */
+const ANNOUNCED: { key: "dictation"; label: string; doc: string }[] = [
+  { key: "dictation", label: "Speech-to-text (dictation)", doc: "Opt-in: the connector announces { dictation: true } through onCapabilities." },
 ];
 
 /** Snapshot of which capabilities the currently active connector implements. */
@@ -81,6 +88,8 @@ function detectCapabilities(): Record<string, boolean> {
       typeof (c as unknown as Record<string, unknown> | undefined)?.[method as string] ===
       "function";
   }
+  const voice = chatStore.getState().voiceSupport;
+  for (const { key } of ANNOUNCED) result[key] = voice[key] === "supported";
   return result;
 }
 
@@ -530,8 +539,11 @@ export class ConnectorSection extends LitElement {
   private _renderCapabilities() {
     return html`
       <div class="cap-grid">
-        ${CAPABILITIES.map(({ method, label, doc }) => {
-          const on = this._capabilities[method as string];
+        ${[
+          ...CAPABILITIES.map(({ method, label, doc }) => ({ key: method as string, label, doc })),
+          ...ANNOUNCED,
+        ].map(({ key, label, doc }) => {
+          const on = this._capabilities[key];
           const icon = on
             ? html`<svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
             : html`<svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;

@@ -23,9 +23,13 @@ import { getLatestTurn, isReplyStreaming } from "./latestTurn";
 import { EventBus } from "./EventBus";
 import { genUIDefinitionStore } from "./GenUIDefinitionStore";
 import { createChativaContext } from "./createChativaContext";
+import type { RecordedAudio } from "../domain/ports/ISpeech";
+import { VoiceModeController } from "./voice/VoiceModeController";
 
 export class ChatEngine {
   private connector: IConnector;
+  /** Voice conversation mode for this engine (see `VoiceModeController`). */
+  readonly voice: VoiceModeController;
   private _reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private _destroyed = false;
   /** Maps GenUI streamId → messageStore message id (the ui/event message). */
@@ -53,6 +57,19 @@ export class ChatEngine {
 
   constructor(connector: IConnector) {
     this.connector = connector;
+    this.voice = new VoiceModeController({
+      send: (text, data) =>
+        this.send({ ...createOutgoingMessage(text), data: { text, ...data } }),
+      startSession: connector.startVoiceSession
+        ? (session) => connector.startVoiceSession!(session)
+        : undefined,
+      endSession: connector.endVoiceSession
+        ? () => connector.endVoiceSession!()
+        : undefined,
+      // Voice-screen components have no GenUI stream; "voice" marks their origin.
+      componentEvent: (component, eventType, payload) =>
+        this.connector.receiveComponentEvent?.("voice", eventType, payload, { component }),
+    });
   }
 
   /** Set connector status in store and emit EventBus event. */
@@ -159,12 +176,19 @@ export class ChatEngine {
     // Message actions: what the connector implements, narrowed by whatever the
     // backend announces (it may turn regenerate / edit off at runtime).
     this._applyCapabilities({});
+    this.connector.onAudioTranscript?.((messageId, transcript) => {
+      const message = messageStore.getState().messages.find((m) => m.id === messageId);
+      if (!message) return;
+      messageStore.getState().updateById(messageId, { data: { ...message.data, transcript } });
+      EventBus.emit("voice_message_transcribed", { messageId, transcript });
+    });
+
     this.connector.onCapabilities?.((capabilities) => {
       this._applyCapabilities(capabilities ?? {});
     });
 
     // Inject Chativa context so connector event handlers can interact with the UI
-    this.connector.setContext?.(createChativaContext());
+    this.connector.setContext?.(createChativaContext(this.voice));
 
     this._setStatus("connecting");
     try {
@@ -218,12 +242,49 @@ export class ChatEngine {
     await this._deliver(transformed);
   }
 
-  /** Add an already-transformed user message to the transcript and send it. */
-  private async _deliver(transformed: OutgoingMessage): Promise<void> {
+  /**
+   * Send a recorded voice message through `IConnector.sendAudio`. The user's
+   * bubble (type `"audio"`) plays the recording from an object URL. Runs
+   * `onBeforeSend` extensions on the message envelope. Resolves `false` when
+   * the connector cannot send audio or an extension blocked it.
+   */
+  async sendAudio(audio: RecordedAudio): Promise<boolean> {
+    const sendAudio = this.connector.sendAudio?.bind(this.connector);
+    if (!sendAudio || chatStore.getState().voiceSupport.message === "denied") return false;
+    const message: OutgoingMessage = {
+      ...createOutgoingMessage("", "audio"),
+      data: { mimeType: audio.mimeType, durationMs: Math.round(audio.durationMs) },
+    };
+    const transformed = ExtensionRegistry.runBeforeSend(message);
+    if (transformed === null) return false;
+    const url =
+      typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+        ? URL.createObjectURL(audio.blob)
+        : undefined;
+    await this._deliver(transformed, (m) => sendAudio(audio.blob, m), url ? { url } : undefined);
+    EventBus.emit("voice_message_sent", {
+      messageId: transformed.id,
+      durationMs: Math.round(audio.durationMs),
+      mimeType: audio.mimeType,
+    });
+    return true;
+  }
+
+  /**
+   * Add an already-transformed user message to the transcript and send it.
+   * `transport` defaults to `sendMessage`; `displayData` is merged into the
+   * bubble only (e.g. a local object URL), never sent.
+   */
+  private async _deliver(
+    transformed: OutgoingMessage,
+    transport: (m: OutgoingMessage) => Promise<void> = (m) => this.connector.sendMessage(m),
+    displayData?: Record<string, unknown>,
+  ): Promise<void> {
     if (this.connector.addSentToHistory !== false) {
       const Component = MessageTypeRegistry.resolve(transformed.type);
       messageStore.getState().addMessage({
         ...transformed,
+        ...(displayData ? { data: { ...transformed.data, ...displayData } } : {}),
         from: "user",
         component: Component,
         status: "sending",
@@ -231,7 +292,7 @@ export class ChatEngine {
     }
 
     try {
-      await this.connector.sendMessage(transformed);
+      await transport(transformed);
     } catch (err) {
       // A rejected send must not leave the bubble spinning on "sending".
       if (this.connector.addSentToHistory !== false) {
@@ -273,6 +334,22 @@ export class ChatEngine {
       regenerate: resolve(typeof this.connector.regenerate === "function", announced.regenerate),
       editMessage: resolve(typeof this.connector.editMessage === "function", announced.editMessage),
     });
+    const voiceSupport = {
+      message: resolve(typeof this.connector.sendAudio === "function", announced.voiceMessage),
+      // A backend may announce voice mode for a connector without
+      // startVoiceSession — voice turns then reach it as plain text.
+      mode: resolve(
+        typeof this.connector.startVoiceSession === "function" || announced.voiceMode === true,
+        announced.voiceMode,
+      ),
+      // Dictation needs no connector method, so it is strictly opt-in.
+      dictation: resolve(announced.dictation === true, announced.dictation),
+    };
+    chatStore.getState().setVoiceSupport(voiceSupport);
+    // The server withdrew voice mode mid-session — close it.
+    if (voiceSupport.mode !== "supported" && this.voice.isActive) {
+      void this.voice.end("error");
+    }
   }
 
   /**
@@ -643,6 +720,8 @@ export class ChatEngine {
 
   async destroy(): Promise<void> {
     this._destroyed = true;
+    await this.voice.end("destroyed");
+    this.voice.dispose();
     if (this._reconnectTimer !== null) {
       clearTimeout(this._reconnectTimer);
       this._reconnectTimer = null;

@@ -29,6 +29,8 @@ import type {
   DisclaimerConfig,
   MessageActionsConfig,
   IconName,
+  VoiceConfig,
+  VoiceCharacterConfig,
 } from "../Theme";
 
 // ── Compile-time contracts ─────────────────────────────────────────────
@@ -55,6 +57,7 @@ const EXPECTED_THEME: { [K in keyof Required<ThemeConfig>]: true } = {
   disclaimer: true,
   icons: true,
   messageActions: true,
+  voice: true,
 };
 
 const EXPECTED_COLORS: { [K in keyof Required<ThemeColors>]: true } = {
@@ -130,6 +133,42 @@ const EXPECTED_ICONS: { [K in IconName]: true } = {
   attach: true,
   maximizeFullscreen: true,
   minimizeFullscreen: true,
+  microphone: true,
+  voiceMode: true,
+  dictation: true,
+  readAloud: true,
+};
+
+const EXPECTED_VOICE: { [K in keyof Required<VoiceConfig>]: true } = {
+  messages: true,
+  mode: true,
+  dictation: true,
+  lang: true,
+  rate: true,
+  pitch: true,
+  voiceName: true,
+  maxRecordingSeconds: true,
+  autoListen: true,
+  speakChoices: true,
+  showCaptions: true,
+  showTranscript: true,
+  sendTools: true,
+  character: true,
+  readAloud: true,
+  listenMode: true,
+  bargeIn: true,
+  languages: true,
+  showSettings: true,
+  showHistory: true,
+  visualizer: true,
+};
+
+const EXPECTED_VOICE_CHARACTER: {
+  [K in keyof Required<VoiceCharacterConfig>]: true;
+} = {
+  name: true,
+  subtitle: true,
+  avatar: true,
 };
 
 // ── Schema accessor ────────────────────────────────────────────────────
@@ -188,6 +227,18 @@ describe("schema drift — schemas/theme.schema.json ↔ ThemeConfig", () => {
     expect(keys(themeSchema.properties?.messageActions?.properties)).toEqual(
       keys(EXPECTED_MESSAGE_ACTIONS),
     );
+  });
+
+  it("VoiceConfig fields match schema.properties.voice.properties", () => {
+    expect(keys(themeSchema.properties?.voice?.properties)).toEqual(
+      keys(EXPECTED_VOICE),
+    );
+  });
+
+  it("VoiceCharacterConfig fields match schema.properties.voice.properties.character.properties", () => {
+    expect(
+      keys(themeSchema.properties?.voice?.properties?.character?.properties),
+    ).toEqual(keys(EXPECTED_VOICE_CHARACTER));
   });
 
   it("IconName keys match schema.properties.icons.properties", () => {

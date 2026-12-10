@@ -48,6 +48,9 @@ import "./chat-ui/CardMessage";
 import "./chat-ui/ButtonsMessage";
 import "./chat-ui/FileMessage";
 import "./chat-ui/VideoMessage";
+import "./chat-ui/AudioMessage";
+import "./chat-ui/VoiceModeScreen";
+import "./voice/index";
 import "./chat-ui/CarouselMessage";
 import "./chat-ui/QuickReplyMessage";
 import "./chat-ui/EmojiPicker";
@@ -71,6 +74,19 @@ export { MessageFeedback } from "./chat-ui/MessageFeedback";
 export { MessageActions, resolveBuiltInActions } from "./chat-ui/MessageActions";
 export type { BuiltInMessageActions, MessageActionInputs } from "./chat-ui/MessageActions";
 export { MessageActionRegistry } from "@chativa/core";
+// Voice messages + voice mode
+export { AudioMessage, formatDuration } from "./chat-ui/AudioMessage";
+export { VoiceModeScreen } from "./chat-ui/VoiceModeScreen";
+export {
+  WebSpeechRecognizer,
+  WebSpeechSynthesizer,
+  MediaAudioRecorder,
+  RecorderError,
+  registerDefaultSpeechProviders,
+} from "./voice/index";
+export { canShowDictation, canShowVoiceMessages, canShowVoiceMode } from "./voice/availability";
+export { SpeechRegistry, VoiceScreenRegistry, voiceStore } from "@chativa/core";
+export { MicLevelMeter } from "./voice/MicLevelMeter";
 MessageTypeRegistry.register(
   "end-of-conversation-survey",
   EndOfConversationSurvey as unknown as typeof HTMLElement,

@@ -19,7 +19,7 @@
 
   type Props = ChativaProviderProps;
 
-  let { connector, extensions, theme, locale, i18n, children }: Props = $props();
+  let { connector, extensions, theme, voice, locale, i18n, children }: Props = $props();
 
   if (isBrowser()) {
     untrack(() => {
@@ -40,6 +40,13 @@
     // object rather than a Svelte proxy.
     const overrides = $state.snapshot(theme);
     if (overrides) chatStore.getState().setTheme(overrides);
+  });
+
+  // Declared after the theme effect so it runs after it: the `voice` prop
+  // wins over `theme.voice` when both are given.
+  $effect(() => {
+    const overrides = $state.snapshot(voice);
+    if (overrides) chatStore.getState().setTheme({ voice: overrides });
   });
 
   $effect(() => {

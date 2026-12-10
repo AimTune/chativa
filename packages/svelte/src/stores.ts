@@ -1,10 +1,16 @@
 import { readable, type Readable } from "svelte/store";
 import {
   chatStore,
+  createChativaContext,
   messageStore,
+  readAloudStore,
+  stopReadAloud,
+  voiceStore,
   type ChatStoreState,
+  type ChativaContext,
   type MessageStoreState,
   type StoredMessage,
+  type VoiceModeState,
 } from "@chativa/core";
 import { isBrowser } from "./internal/env.js";
 
@@ -65,3 +71,50 @@ export const messageState: Readable<MessageStoreState> = toReadable(messageStore
 
 /** Just the rendered message list from `messageStore` — read it as `$messages`. */
 export const messages: Readable<StoredMessage[]> = toReadable(messageStore, (s) => s.messages);
+
+/**
+ * Voice-mode actions — the `ChativaContext.voice` facade from `@chativa/core`
+ * (minus its state getters: subscribe to {@link chativaVoice} instead), plus
+ * `stopReadAloud()`. They act on the widget that is currently mounted; the
+ * screen-changing calls (`speak`, `showChoices`, `setCharacter`, …) are no-ops
+ * while voice mode is closed, and `start()` resolves `false` when no widget is
+ * mounted or speech recognition is unavailable.
+ */
+export type ChativaVoiceActions = Omit<ChativaContext["voice"], "getState" | "isActive"> & {
+  /** Stop the message currently being read aloud (no-op when none is). */
+  stopReadAloud(): void;
+};
+
+/** {@link chativaVoice}: a readable of the voice-mode state that also carries the voice actions. */
+export type ChativaVoiceStore = Readable<VoiceModeState> & ChativaVoiceActions;
+
+// Plain object construction — no browser globals are touched at import time.
+const { getState: _getState, isActive: _isActive, ...voiceFacade } = createChativaContext().voice;
+
+/**
+ * Voice mode as a Svelte store: read the state as `$chativaVoice` (`active`,
+ * `phase`, `transcript`, `caption`, `choices`, `character`, `card`, …) and call
+ * the actions on the store itself. On the server it yields the initial,
+ * inactive state.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts">
+ *   import { chativaVoice } from "@chativa/svelte";
+ * </script>
+ *
+ * {#if $chativaVoice.active}
+ *   <button onclick={() => chativaVoice.end()}>Stop ({$chativaVoice.phase})</button>
+ * {:else}
+ *   <button onclick={() => chativaVoice.start()}>Talk</button>
+ * {/if}
+ * ```
+ */
+export const chativaVoice: ChativaVoiceStore = {
+  subscribe: toReadable<VoiceModeState>(voiceStore).subscribe,
+  ...voiceFacade,
+  stopReadAloud,
+};
+
+/** Id of the chat message being read aloud, or `null` — read it as `$readAloudMessageId`. */
+export const readAloudMessageId: Readable<string | null> = toReadable(readAloudStore, (s) => s.messageId);

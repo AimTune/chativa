@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { chatStore, type ThemeConfig, type DeepPartial, type MessageActionsConfig } from "@chativa/core";
+import { chatStore, type ThemeConfig, type DeepPartial, type MessageActionsConfig, type VoiceConfig } from "@chativa/core";
 import i18next from "i18next";
 import { sectionStyles } from "../sandboxShared";
 import { getDummyOptions, setDummyCapabilities, subscribeDummyOptions } from "../connectorSwap";
@@ -98,6 +98,51 @@ export class FeaturesSection extends LitElement {
     `;
   }
 
+  private _renderVoice() {
+    const cfg: VoiceConfig = this._theme.voice ?? {};
+    type DefaultOn = "messages" | "dictation" | "mode" | "autoListen" | "speakChoices" | "showCaptions" | "sendTools" | "showSettings" | "showHistory" | "visualizer";
+    const theme = (key: DefaultOn, label: string, hint: string) =>
+      this._onOff(label, cfg[key] !== false, (v) => this._set({ voice: { [key]: v } }), hint);
+    const optIn = (key: "readAloud" | "bargeIn", label: string, hint: string) =>
+      this._onOff(label, cfg[key] === true, (v) => this._set({ voice: { [key]: v } }), hint);
+    const server = (key: "voiceMessage" | "dictation" | "voiceMode", label: string) =>
+      this._onOff(label, this._serverCaps[key] !== false, (v) => setDummyCapabilities({ [key]: v }),
+        "Simulates the backend allowing the feature (DummyConnector.setCapabilities). Off hides it even when the theme allows it.");
+    return html`
+      <div class="sub-label" style="margin-top:4px;font-weight:600">Voice</div>
+      ${theme("messages", "Voice messages", "Microphone button that records and sends audio (theme.voice.messages). Needs IConnector.sendAudio.")}
+      ${theme("dictation", "Speech-to-text", "Dictation button that types speech into the input (theme.voice.dictation). Opt-in per connector.")}
+      ${theme("mode", "Voice mode", "Hands-free voice conversation screen (theme.voice.mode). Needs IConnector.startVoiceSession.")}
+      ${theme("autoListen", "Auto-listen", "Re-open the microphone after each spoken reply")}
+      ${theme("speakChoices", "Read choices aloud", "Read quick replies / buttons aloud in voice mode")}
+      ${theme("showCaptions", "Captions", "Show the assistant's words on the voice screen")}
+      ${theme("sendTools", "Send voice tools", "Hand the voice accessibility tools to the connector")}
+      ${theme("showSettings", "Voice settings button", "Language / voice picker on the voice screen (theme.voice.showSettings)")}
+      ${theme("showHistory", "Conversation drawer", "Show-conversation drawer on the voice screen (theme.voice.showHistory)")}
+      ${theme("visualizer", "Mic level visualizer", "Animate the orb with the microphone level (theme.voice.visualizer)")}
+      ${optIn("readAloud", "Read aloud (text chat)", "Read-aloud button on bot messages (theme.voice.readAloud, default off)")}
+      ${optIn("bargeIn", "Barge-in", "Listen while speaking so the user can cut in (theme.voice.bargeIn, default off — use headphones)")}
+      ${this._onOff("Push-to-talk", cfg.listenMode === "push", (v) => this._set({ voice: { listenMode: v ? "push" : "auto" } }),
+        "Hold the orb or Space to talk instead of hands-free listening (theme.voice.listenMode)")}
+      ${this._onOff("Language picker (en / tr / de)", (cfg.languages?.length ?? 0) > 1,
+        (v) => this._set({ voice: { languages: v ? ["en-US", "tr-TR", "de-DE"] : [] } }),
+        "Offer several languages in the voice settings (theme.voice.languages)")}
+      ${server("voiceMessage", "Server allows voice messages")}
+      ${server("dictation", "Server allows speech-to-text")}
+      ${server("voiceMode", "Server allows voice mode")}
+      <div>
+        <div class="sub-label" title="theme.voice.character.name — shown top-right in voice mode">Voice character name</div>
+        <input
+          type="text"
+          style="width:100%"
+          placeholder="e.g. Ava"
+          .value=${cfg.character?.name ?? ""}
+          @change=${(e: Event) => this._set({ voice: { character: { name: (e.target as HTMLInputElement).value || undefined } } })}
+        />
+      </div>
+    `;
+  }
+
   render() {
     return html`
       <div class="section-header" @click=${() => (this._open = !this._open)}>
@@ -132,6 +177,8 @@ export class FeaturesSection extends LitElement {
           </div>
 
           ${this._renderMessageActions()}
+
+          ${this._renderVoice()}
 
           <!-- Language -->
           <div>

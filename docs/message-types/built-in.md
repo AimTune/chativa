@@ -12,6 +12,7 @@ All registered automatically by importing `@chativa/ui`.
 | `carousel` | `CarouselMessage` | `{ cards: { title, image?, actions? }[] }` |
 | `file` | `FileMessage` | `{ name, size?, url?, type? }` |
 | `video` | `VideoMessage` | `{ src, poster?, caption? }` |
+| `audio` | `AudioMessage` (`<audio-message>`) | `{ url, mimeType?, durationMs?, transcript?, waveform? }` (`AudioMessageData`). A voice message with a play/pause button, a seekable waveform, the time, a 1× / 1.5× / 2× speed button and an optional transcript. `waveform` is an optional array of peaks between 0 and 1; without it the player decodes the audio itself, or draws placeholder bars. The user's own recordings play from a local object URL; see [voice.md → Voice messages](../voice.md#voice-messages). |
 | `genui` | `GenUIMessage` | `{ streamId: string }` — see [genui/overview.md](../genui/overview.md). |
 
 Numeric asterisks such as `8x4*4` are rendered literally, including inside Markdown emphasis.

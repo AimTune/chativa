@@ -6,6 +6,7 @@ import {
   type IExtension,
   type DeepPartial,
   type ThemeConfig,
+  type VoiceConfig,
 } from "@chativa/core";
 import { resolveConnectorName } from "./resolveConnector";
 
@@ -16,6 +17,11 @@ export interface ChativaSettingsInput {
   extensions?: IExtension[];
   /** Theme overrides, deep-merged over the default theme. */
   theme?: DeepPartial<ThemeConfig>;
+  /**
+   * Voice settings (microphone button, voice mode, read-aloud, speech
+   * language, …) — shorthand for `theme.voice`, merged over it.
+   */
+  voice?: VoiceConfig;
   /** Initial locale override (e.g. `"tr"`, `"en"`), skipping browser detection. */
   locale?: string;
   /** Flat i18n translation overrides, applied to every registered language. */
@@ -31,7 +37,7 @@ export interface ChativaSettingsInput {
  * Settings live for the lifetime of the page, so the i18next listeners are
  * intentionally never removed.
  */
-export function applySettings({ connector, extensions, theme, locale, i18n }: ChativaSettingsInput): void {
+export function applySettings({ connector, extensions, theme, voice, locale, i18n }: ChativaSettingsInput): void {
   const name = resolveConnectorName(connector);
   if (name) chatStore.getState().setConnector(name);
 
@@ -42,6 +48,7 @@ export function applySettings({ connector, extensions, theme, locale, i18n }: Ch
   });
 
   if (theme) chatStore.getState().setTheme(theme);
+  if (voice) chatStore.getState().setTheme({ voice });
 
   if (locale) {
     const apply = () => {

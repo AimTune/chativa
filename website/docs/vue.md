@@ -91,6 +91,7 @@ Wraps `<chat-iva>`.
 | `surveySubmit` | `SurveyPayload` | The end-of-conversation survey was submitted. |
 | `widgetOpen` / `widgetClose` | — | The panel opened / closed. |
 | `chativaReset` | — | `<chat-iva>`'s `chativa-reset` DOM event: the conversation is about to be rebuilt after a survey. |
+| `voiceModeStart`, `voiceModeEnd`, … | see [Voice](#voice) | The voice events. |
 
 In templates, use either spelling: `@message-sent` and `@messageSent` both work. Default-slot content goes into the element.
 
@@ -134,6 +135,7 @@ app.use(ChativaPlugin, {
   connector,            // string | IConnector
   extensions,           // IExtension[] (each installed once)
   theme,                // DeepPartial<ThemeConfig>
+  voice,                // VoiceConfig — shorthand for theme.voice
   locale,               // e.g. "tr"
   i18n,                 // flat translation overrides, applied to every language
   registerComponents,   // default true
@@ -197,6 +199,62 @@ Subscribes to any `EventBus` event for the lifetime of the current scope and ret
 ```ts
 useChativaEvent("tool_call_updated", (toolCall) => console.log(toolCall));
 ```
+
+## Voice
+
+The [voice features](./voice.md) need no extra setup in Vue. Pass voice settings to the plugin with `voice`, which is shorthand for `theme.voice` and is applied after `theme`, so it wins when both set a field:
+
+```ts
+app.use(ChativaPlugin, {
+  connector,
+  voice: { readAloud: true, listenMode: "push", languages: ["en-US", "tr-TR"] },
+});
+```
+
+`<ChatIva>` emits the voice events (`@voice-mode-start` and `@voiceModeStart` both work):
+
+| Event | Payload | `EventBus` event |
+|---|---|---|
+| `voiceModeStart` | `{ lang }` | `voice_mode_started` |
+| `voiceModeEnd` | `{ reason }` | `voice_mode_ended` |
+| `voiceMessageSent` | `{ messageId, durationMs, mimeType }` | `voice_message_sent` |
+| `voiceTranscript` | `{ text }` | `voice_transcript` |
+| `voiceChoiceSelect` | `{ label, value }` | `voice_choice_selected` |
+| `voiceToolInvoke` | `{ name, args }` | `voice_tool_invoked` |
+| `voiceError` | `{ reason, source? }` | `voice_error` |
+| `voiceHandoff` | `{ reason? }` | `voice_handoff` |
+| `readAloudStart` | `{ messageId }` | `voice_read_aloud_started` |
+| `readAloudEnd` | `{ messageId }` | `voice_read_aloud_ended` |
+
+### `useChativaVoice()`
+
+The voice-mode state as computed refs, plus the actions that drive it:
+
+```ts
+const {
+  state,               // ComputedRef<VoiceModeState>
+  active, phase, muted, transcript, caption, choices,
+  readAloudMessageId,  // ComputedRef<string | null>
+  start, end, speak, showChoices, showCaption, showCard, showComponent,
+  setProgress, showBanner, clear, setCharacter, setData, setLanguage, setVoice,
+  stopReadAloud,
+} = useChativaVoice();
+```
+
+```vue
+<script setup lang="ts">
+import { useChativaVoice } from "@chativa/vue";
+
+const { active, phase, start, end } = useChativaVoice();
+</script>
+
+<template>
+  <button v-if="active" @click="end()">Stop ({{ phase }})</button>
+  <button v-else @click="start()">Talk</button>
+</template>
+```
+
+The actions are the [`context.voice`](./voice.md#from-a-connector-contextvoice) facade plus `stopReadAloud()`. They act on the widget that is mounted, and do nothing while voice mode is closed, except `start()`, which resolves `false` when no widget is mounted or speech recognition is unavailable.
 
 ## Nuxt 3 and SSR
 

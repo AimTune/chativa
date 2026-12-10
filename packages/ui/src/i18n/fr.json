@@ -107,5 +107,71 @@
     "summary_other": "{{count}} opérations",
     "failed": "Échecs : {{count}}",
     "ariaToggle": "Afficher ou masquer les détails des appels d'outils"
+  },
+  "voice": {
+    "choicesSpoken": "Options : {{choices}}.",
+    "dictation": {
+      "start": "Dicter (parole en texte)",
+      "stop": "Arrêter la dictée",
+      "listening": "À l’écoute… parlez maintenant"
+    },
+    "message": {
+      "label": "Message vocal, {{duration}}",
+      "play": "Lire le message vocal",
+      "pause": "Mettre en pause le message vocal",
+      "readAloud": "Lire à voix haute",
+      "stopReading": "Arrêter la lecture",
+      "speed": "Vitesse de lecture {{speed}}×"
+    },
+    "record": {
+      "start": "Enregistrer un message vocal",
+      "recording": "Enregistrement…",
+      "elapsed": "{{time}} sur {{max}}",
+      "send": "Envoyer le message vocal",
+      "cancel": "Supprimer l’enregistrement",
+      "holdHint": "Relâchez pour envoyer · glissez vers le haut pour verrouiller · glissez à gauche pour annuler",
+      "locked": "Enregistrement verrouillé"
+    },
+    "mode": {
+      "start": "Démarrer le mode vocal",
+      "title": "Mode vocal",
+      "end": "Quitter le mode vocal",
+      "mute": "Couper le micro",
+      "unmute": "Activer le micro",
+      "listen": "Touchez pour parler",
+      "stopListening": "Arrêter l’écoute",
+      "interrupt": "Interrompre et parler",
+      "choices": "Choix",
+      "yes": "Oui",
+      "no": "Non",
+      "handoff": "Mise en relation avec une personne…",
+      "settings": "Paramètres vocaux",
+      "closeSettings": "Fermer les paramètres",
+      "language": "Langue",
+      "voice": "Voix",
+      "defaultVoice": "Voix par défaut",
+      "showHistory": "Afficher la conversation",
+      "hideHistory": "Masquer la conversation",
+      "history": "Conversation",
+      "historyEmpty": "Rien n’a encore été dit.",
+      "you": "Vous",
+      "assistant": "Assistant",
+      "holdToTalk": "Maintenir pour parler",
+      "progress": "Étape {{step}} sur {{total}}"
+    },
+    "phase": {
+      "idle": "Touchez pour parler",
+      "listening": "À l’écoute…",
+      "processing": "Réflexion…",
+      "speaking": "Parle…",
+      "muted": "Micro coupé"
+    },
+    "error": {
+      "notAllowed": "L’accès au micro a été refusé. Autorisez-le dans les paramètres du navigateur.",
+      "unsupported": "Votre navigateur ne prend pas en charge la saisie vocale.",
+      "network": "Le service vocal est injoignable. Vérifiez votre connexion.",
+      "noSpeech": "Je n’ai rien entendu. Touchez pour réessayer.",
+      "generic": "Un problème est survenu avec la voix. Veuillez réessayer."
+    }
   }
 }

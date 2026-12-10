@@ -5,6 +5,11 @@ import {
   t,
   EventBus,
   MessageActionRegistry,
+  chatStore,
+  readAloud,
+  stopReadAloud,
+  canReadAloud,
+  readAloudStore,
   getLatestTurn,
   isReplyStreaming,
   resolveMessageActionLabel,
@@ -17,6 +22,7 @@ import {
 } from "@chativa/core";
 import i18next from "../i18n/i18n";
 import { copyText, markdownToPlainText } from "../utils/clipboard";
+import { renderIcon } from "../utils/icons";
 
 /** Which built-in actions a message shows. */
 export interface BuiltInMessageActions {
@@ -85,6 +91,8 @@ const COPY_ICON = svg`<rect x="9" y="9" width="11" height="11" rx="2"/><path d="
 const CHECK_ICON = svg`<path d="M5 12.5l4.5 4.5L19 7.5"/>`;
 const REGENERATE_ICON = svg`<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>`;
 const EDIT_ICON = svg`<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>`;
+const READ_ALOUD_ICON = svg`<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>`;
+const STOP_ICON = svg`<rect x="6" y="6" width="12" height="12" rx="2"/>`;
 
 const MORE_ICON = svg`<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>`;
 
@@ -143,6 +151,10 @@ export class MessageActions extends LitElement {
     .action-btn:focus-visible {
       outline: 2px solid var(--chativa-primary-color, #4f46e5);
       outline-offset: 1px;
+    }
+
+    .action-btn.reading {
+      color: var(--chativa-primary-color, #4f46e5);
     }
 
     .action-btn.copied {
@@ -241,15 +253,32 @@ export class MessageActions extends LitElement {
   @state() private _menuOpen = false;
   private _copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** The message currently being read aloud (`readAloudStore`). */
+  @state() private _readingId: string | null = null;
+  private _unsubReadAloud: (() => void) | null = null;
+  private _unsubTheme: (() => void) | null = null;
+
   private _onLangChange = () => { this.requestUpdate(); };
 
   override connectedCallback() {
     super.connectedCallback();
     i18next.on("languageChanged", this._onLangChange);
+    this._readingId = readAloudStore.getState().messageId;
+    this._unsubReadAloud = readAloudStore.subscribe((s) => {
+      this._readingId = s.messageId;
+    });
+    // theme.voice.readAloud / theme.icons can change at runtime.
+    this._unsubTheme = chatStore.subscribe((s, prev) => {
+      if (s.theme !== prev.theme) this.requestUpdate();
+    });
   }
 
   override disconnectedCallback() {
     i18next.off("languageChanged", this._onLangChange);
+    this._unsubReadAloud?.();
+    this._unsubReadAloud = null;
+    this._unsubTheme?.();
+    this._unsubTheme = null;
     if (this._copiedTimer !== null) clearTimeout(this._copiedTimer);
     document.removeEventListener("pointerdown", this._onOutsidePointer, true);
     super.disconnectedCallback();
@@ -342,6 +371,41 @@ export class MessageActions extends LitElement {
       this._copiedTimer = null;
       this._copied = false;
     }, COPIED_MS);
+  }
+
+  /**
+   * Read-aloud button: bot messages that finished streaming, when
+   * `theme.voice.readAloud` is on and a synthesizer can speak their text.
+   */
+  private _showReadAloud(msg: StoredMessage): boolean {
+    return (
+      chatStore.getState().theme.voice?.readAloud === true &&
+      msg.from !== "user" &&
+      msg.data?.streaming !== true &&
+      canReadAloud(msg)
+    );
+  }
+
+  private _toggleReadAloud() {
+    const msg = this.message;
+    if (!msg) return;
+    if (this._readingId === msg.id) stopReadAloud();
+    else void readAloud(msg);
+  }
+
+  private _renderReadAloud(msg: StoredMessage) {
+    const reading = this._readingId === msg.id;
+    const label = reading ? t("voice.message.stopReading") : t("voice.message.readAloud");
+    return html`
+      <button
+        type="button"
+        class="action-btn read-aloud ${reading ? "reading" : ""}"
+        aria-label=${label}
+        title=${label}
+        aria-pressed=${reading ? "true" : "false"}
+        @click=${this._toggleReadAloud}
+      >${this._icon(reading ? STOP_ICON : renderIcon("readAloud", READ_ALOUD_ICON))}</button>
+    `;
   }
 
   private _dispatch(name: "chativa-regenerate" | "chativa-edit-start") {
@@ -442,7 +506,8 @@ export class MessageActions extends LitElement {
     if (!ctx) return nothing;
     const { copy, regenerate, edit } = this.builtIns;
     const custom = MessageActionRegistry.forMessage(ctx);
-    if (!copy && !regenerate && !edit && custom.length === 0) return nothing;
+    const speak = this._showReadAloud(ctx.message);
+    if (!copy && !regenerate && !edit && !speak && custom.length === 0) return nothing;
     const inline = custom.filter((a) => a.placement === "inline");
     const menu = custom.filter((a) => a.placement !== "inline");
 
@@ -458,6 +523,7 @@ export class MessageActions extends LitElement {
             @click=${this._copy}
           >${this._icon(this._copied ? CHECK_ICON : COPY_ICON)}</button>
         ` : nothing}
+        ${speak ? this._renderReadAloud(ctx.message) : nothing}
         ${regenerate ? html`
           <button
             type="button"
