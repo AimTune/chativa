@@ -266,6 +266,71 @@ describe("ChatMessageList — messages", () => {
     });
   });
 
+  describe("first-open scroll", () => {
+    /** Mount an empty list, give it geometry, then deliver a long history in one go. */
+    async function openWithHistory(geo: { scrollHeight: number; clientHeight: number; scrollTop: number }) {
+      const el = await render();
+      const list = $<HTMLElement>(el, ".list")!;
+      setGeometry(list, geo);
+      for (let i = 0; i < 20; i++) add(bot(`h${i}`, `history ${i}`));
+      await el.updateComplete;
+      return { el, list };
+    }
+    const settle = async (frames = 30) => { for (let i = 0; i < frames; i++) await frame(); };
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("does not crawl from the top: jumps to one screen above the bottom, then glides down", async () => {
+      const { list } = await openWithHistory({ scrollHeight: 5000, clientHeight: 400, scrollTop: 0 });
+      await frame(); // the pin
+      // Started one screen above the bottom (4600 - 400), not from 0.
+      expect(list.scrollTop).toBeGreaterThanOrEqual(4200);
+      expect(list.style.scrollBehavior).toBe("auto");
+      await settle();
+      expect(list.scrollTop).toBe(5000);
+      expect(list.style.scrollBehavior).toBe(""); // CSS smooth scrolling restored
+    });
+
+    it("ignores scroll events during the glide, so no pill appears", async () => {
+      const { el, list } = await openWithHistory({ scrollHeight: 5000, clientHeight: 400, scrollTop: 0 });
+      await frame();
+      list.dispatchEvent(new Event("scroll")); // mid-glide: not at the bottom yet
+      add(bot("late", "arrives during the glide"));
+      await el.updateComplete;
+      await settle();
+      expect($(el, ".new-msg-pill")).toBeNull();
+      expect(list.scrollTop).toBe(5000);
+    });
+
+    it("jumps instantly when the user prefers reduced motion", async () => {
+      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q }));
+      const { list } = await openWithHistory({ scrollHeight: 5000, clientHeight: 400, scrollTop: 0 });
+      await frame();
+      expect(list.scrollTop).toBe(5000);
+    });
+
+    it("stops gliding as soon as the user scrolls with the wheel", async () => {
+      const { list } = await openWithHistory({ scrollHeight: 5000, clientHeight: 400, scrollTop: 0 });
+      await frame();
+      list.dispatchEvent(new Event("wheel"));
+      list.scrollTop = 1000; // the user scrolls up
+      await settle();
+      expect(list.scrollTop).toBe(1000);
+      expect(list.style.scrollBehavior).toBe("");
+    });
+
+    it("glides only the first time; later messages pin directly", async () => {
+      const { el, list } = await openWithHistory({ scrollHeight: 5000, clientHeight: 400, scrollTop: 0 });
+      await settle();
+      Object.defineProperty(list, "scrollHeight", { configurable: true, get: () => 5600 });
+      add(bot("next", "next"));
+      await el.updateComplete;
+      await frame();
+      expect(list.scrollTop).toBe(5600);
+      expect(list.style.scrollBehavior).toBe("");
+    });
+  });
+
   describe("scroll pinning & new-message pill", () => {
     it("pins to the bottom when a message arrives while at the bottom", async () => {
       add(bot("b1", "first"));
