@@ -1,8 +1,8 @@
 {
-  "tag": "pr-150",
-  "previousTag": "latest",
-  "commit": "34c7c6f06ec41207d6ef9396f5333ec74da4e869",
-  "capturedAt": "2026-12-10T23:27:11.236Z",
+  "tag": "pr-154",
+  "previousTag": "pr-150",
+  "commit": "de94a4ad6cc9fa3f588c0c659c582c8a349371a1",
+  "capturedAt": "2026-12-11T07:11:22.044Z",
   "viewports": [
     {
       "id": "desktop",
@@ -423,6 +423,412 @@
         "first showcase"
       ],
       "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "image",
+      "title": "Image",
+      "files": [
+        "image.desktop.png",
+        "image.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "video",
+      "title": "Video",
+      "files": [
+        "video.desktop.png",
+        "video.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "message-types"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-card",
+      "title": "Generative UI: card",
+      "files": [
+        "genui-card.desktop.png",
+        "genui-card.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-form-builtin",
+      "title": "Generative UI: form",
+      "files": [
+        "genui-form-builtin.desktop.png",
+        "genui-form-builtin.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-alert",
+      "title": "Generative UI: alert",
+      "files": [
+        "genui-alert.desktop.png",
+        "genui-alert.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-quick-replies",
+      "title": "Generative UI: quick replies",
+      "files": [
+        "genui-quick-replies.desktop.png",
+        "genui-quick-replies.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-list",
+      "title": "Generative UI: list",
+      "files": [
+        "genui-list.desktop.png",
+        "genui-list.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-rating",
+      "title": "Generative UI: rating",
+      "files": [
+        "genui-rating.desktop.png",
+        "genui-rating.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-progress",
+      "title": "Generative UI: progress",
+      "files": [
+        "genui-progress.desktop.png",
+        "genui-progress.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-steps",
+      "title": "Generative UI: steps",
+      "files": [
+        "genui-steps.desktop.png",
+        "genui-steps.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-image-gallery",
+      "title": "Generative UI: image gallery",
+      "files": [
+        "genui-image-gallery.desktop.png",
+        "genui-image-gallery.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "genui-date-picker",
+      "title": "Generative UI: date picker",
+      "files": [
+        "genui-date-picker.desktop.png",
+        "genui-date-picker.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "survey-screen",
+      "title": "End-of-conversation survey (screen mode)",
+      "files": [
+        "survey-screen.desktop.png",
+        "survey-screen.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "survey"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "multi-conversation",
+      "title": "Multi-conversation: the conversation list",
+      "files": [
+        "multi-conversation.desktop.png",
+        "multi-conversation.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "multi-conversation"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "voice-mode-tour",
+      "title": "Voice mode: choices, a card and a spoken confirmation",
+      "files": [
+        "voice-mode-tour.frame-01-greeting.png",
+        "voice-mode-tour.frame-02-choices.png",
+        "voice-mode-tour.frame-03-card.png",
+        "voice-mode-tour.frame-04-confirm.png",
+        "voice-mode-tour.frame-05-placed.png",
+        "voice-mode-tour.frame-06-end.png",
+        "voice-mode-tour.gif"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "voice"
+      ],
+      "readme": false,
+      "video": true
+    },
+    {
+      "id": "voice-mode-choices",
+      "title": "Voice mode: numbered choices, read aloud",
+      "files": [
+        "voice-mode-choices.desktop.png",
+        "voice-mode-choices.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "voice"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "voice-mode-card",
+      "title": "Voice mode: a card and a step indicator",
+      "files": [
+        "voice-mode-card.desktop.png",
+        "voice-mode-card.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "voice"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "voice-mode-component",
+      "title": "Voice mode: a GenUI date picker on the voice screen",
+      "files": [
+        "voice-mode-component.desktop.png",
+        "voice-mode-component.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "voice",
+        "genui"
+      ],
+      "readme": false,
+      "video": false
+    },
+    {
+      "id": "voice-message",
+      "title": "Voice messages: the audio player with a transcript",
+      "files": [
+        "voice-message.desktop.png",
+        "voice-message.mobile.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failure": null,
+      "status": "captured",
+      "reason": "all",
+      "because": [
+        "first showcase"
+      ],
+      "tags": [
+        "voice",
         "message-types"
       ],
       "readme": false,
