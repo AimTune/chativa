@@ -1,4 +1,4 @@
-import { ConnectorRegistry, ExtensionRegistry, LinkPreviewExtension } from "@chativa/core";
+import { ConnectorRegistry, ExtensionRegistry, LinkPreviewExtension, chatStore } from "@chativa/core";
 import { DummyConnector } from "@chativa/connector-dummy";
 import { GenUIRegistry } from "@chativa/genui";
 import { WeatherWidget } from "./components/WeatherWidget";
@@ -93,6 +93,10 @@ bindDummyDemoHooks(connector);
 
 // Scripted speech for headless captures (window.chativaVoice); inactive until install() is called.
 bindScriptedSpeechHooks();
+
+// Theme patches from scripts (the Usta release captures turn on multi-conversation this way).
+(window as unknown as Record<string, unknown>).chativaSetTheme = (patch: Parameters<ReturnType<typeof chatStore.getState>["setTheme"]>[0]) =>
+  chatStore.getState().setTheme(patch);
 
 // Expose metadata fetcher for link preview cards
 (window as unknown as Record<string, unknown>).chativaMetadataFetcher = metadataFetcher;

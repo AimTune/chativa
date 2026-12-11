@@ -8,8 +8,7 @@ description: Inject Chativa onto any website and tweak the theme live — copy J
 
 A Manifest V3 Chrome extension that lets you inject Chativa onto **any website**, tweak the theme live, and copy the resulting JSON / `ThemeBuilder` code straight into your own project. Useful for design reviews and "what would this look like on the customer's actual page" demos.
 
-![Extension popup](/img/screenshots/extension/popup.png)
-> _Screenshot pending capture._
+<p align="center"><img src="/img/screenshots/extension/popup.png" width="320" alt="The extension popup: colour presets and fields, launcher position, button size, edge margin and window mode" /></p>
 
 Source: [`apps/chrome-extension/`](https://github.com/AimTune/chativa/tree/main/apps/chrome-extension).
 
@@ -30,9 +29,6 @@ The build produces `apps/chrome-extension/dist/`. In Chrome:
 
 The extension appears in your toolbar.
 
-![Loading the unpacked extension](/img/screenshots/extension/load-unpacked.png)
-> _Screenshot pending capture._
-
 ### From the Chrome Web Store
 
 > Once published, this section will link to the listing.
@@ -45,9 +41,6 @@ The extension appears in your toolbar.
 4. Click **Inject Widget on This Page**. The widget appears live on the host page.
 5. Continue editing — every change pushes a `chativa-update-theme` message to the injected widget; updates are instant.
 6. Click **Update Theme** (after any edit) to re-push, or **Remove Widget** to clean up.
-
-![Popup → injected widget side by side](/img/screenshots/extension/inject.png)
-> _Screenshot pending capture._
 
 ## Export
 

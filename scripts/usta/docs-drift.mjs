@@ -13,10 +13,9 @@
  *   node scripts/usta/docs-drift.mjs --strict        # exit 1 when anything is found
  *
  * Rules (see CLAUDE.md → Documentation):
- *   new-connector     a new packages/connector-* package needs a page in both doc trees
- *   undocumented      user-facing source changed but neither doc tree did
- *   mirror            a page changed in one doc tree but not in the other
- *   missing-page      a page exists in one doc tree only
+ *   new-connector     a new packages/connector-* package needs a page in website/docs/connectors/
+ *   undocumented      user-facing source changed but website/docs/ did not
+ *   retired-tree      a file was added under the retired docs/ folder (pages live in website/docs/)
  *   sidebar           a website/docs page is not registered in website/sidebars.ts
  */
 import { execFileSync } from "node:child_process";
@@ -25,9 +24,6 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..");
-
-/** Pages that intentionally exist in one tree only (tracked in #95). */
-export const MIRROR_EXCEPTIONS = new Set(["concepts", "intro", "assets/screenshots/README"]);
 
 /** Source paths whose changes are user-facing (public API, config, events, schemas). */
 export const USER_FACING = [
@@ -61,7 +57,7 @@ function listPages(dir) {
 
 /** Page id of a doc file, or null when the path is not a doc page. */
 export function pageId(file) {
-  const m = /^(?:website\/docs|docs)\/(.+)\.mdx?$/.exec(file);
+  const m = /^website\/docs\/(.+)\.mdx?$/.exec(file);
   return m ? m[1] : null;
 }
 
@@ -80,16 +76,13 @@ export function sidebarIds(source) {
  * @param {{status: string, path: string}[]} input.changes  name-status diff base...HEAD
  * @param {Record<string, string>} input.addedLines         path → added lines of its diff
  * @param {string[]} input.sitePages                         page ids under website/docs
- * @param {string[]} input.mirrorPages                       page ids under docs
  * @param {string} input.sidebars                            website/sidebars.ts source
  */
-export function analyze({ changes, addedLines = {}, sitePages, mirrorPages, sidebars }) {
+export function analyze({ changes, addedLines = {}, sitePages, sidebars }) {
   const findings = [];
   const changed = new Set(changes.map((c) => c.path));
   const siteChanged = new Set(changes.map((c) => c.path).filter((p) => p.startsWith("website/docs/")).map(pageId).filter(Boolean));
-  const mirrorChanged = new Set(changes.map((c) => c.path).filter((p) => p.startsWith("docs/")).map(pageId).filter(Boolean));
   const site = new Set(sitePages);
-  const mirror = new Set(mirrorPages);
 
   // 1. New connector packages.
   const newConnectors = new Set();
@@ -99,15 +92,13 @@ export function analyze({ changes, addedLines = {}, sitePages, mirrorPages, side
   }
   for (const name of newConnectors) {
     const id = `connectors/${name}`;
-    const missing = [!site.has(id) && `website/docs/${id}.md`, !mirror.has(id) && `docs/${id}.md`].filter(Boolean);
-    if (missing.length) {
-      findings.push({ rule: "new-connector", severity: "error", file: `packages/connector-${name}/package.json`, message: `New connector "${name}" has no doc page: add ${missing.join(" and ")} and list it in docs/connectors/overview.md.` });
+    if (!site.has(id)) {
+      findings.push({ rule: "new-connector", severity: "error", file: `packages/connector-${name}/package.json`, message: `New connector "${name}" has no doc page: add website/docs/${id}.md and list it in website/docs/connectors/overview.md.` });
     }
   }
 
   // 2. User-facing source changes with no doc change at all.
-  const docsTouched = siteChanged.size > 0 || mirrorChanged.size > 0;
-  if (!docsTouched) {
+  if (siteChanged.size === 0) {
     for (const c of changes) {
       if (c.status.startsWith("D")) continue;
       const rule = USER_FACING.find((r) => r.re.test(c.path));
@@ -116,24 +107,18 @@ export function analyze({ changes, addedLines = {}, sitePages, mirrorPages, side
       const added = addedLines[c.path];
       // An edit that adds nothing (pure deletion / whitespace) is not a new feature.
       if (added !== undefined && !added.split("\n").some((l) => l.trim() && !/^\s*(\/\/|\*|\/\*)/.test(l))) continue;
-      findings.push({ rule: "undocumented", severity: "warning", file: c.path, message: `${rule.why} changed, but neither website/docs/ nor docs/ was updated.` });
+      findings.push({ rule: "undocumented", severity: "warning", file: c.path, message: `${rule.why} changed, but website/docs/ was not updated.` });
     }
   }
 
-  // 3. Mirror parity for pages changed in this diff.
-  for (const id of new Set([...siteChanged, ...mirrorChanged])) {
-    if (MIRROR_EXCEPTIONS.has(id)) continue;
-    const inSite = siteChanged.has(id);
-    const inMirror = mirrorChanged.has(id);
-    if (inSite && !inMirror && mirror.has(id)) findings.push({ rule: "mirror", severity: "warning", file: `website/docs/${id}.md`, message: `Changed in website/docs/ but docs/${id}.md was not updated.` });
-    if (inMirror && !inSite && site.has(id)) findings.push({ rule: "mirror", severity: "warning", file: `docs/${id}.md`, message: `Changed in docs/ but website/docs/${id}.md was not updated.` });
+  // 3. docs/ was retired; the published site is the only docs tree.
+  for (const c of changes) {
+    if (c.status.startsWith("A") && c.path.startsWith("docs/")) {
+      findings.push({ rule: "retired-tree", severity: "error", file: c.path, message: "docs/ was retired: put pages in website/docs/ (and register them in website/sidebars.ts)." });
+    }
   }
 
-  // 4. Pages that exist in one tree only (whole repo).
-  for (const id of site) if (!mirror.has(id) && !MIRROR_EXCEPTIONS.has(id)) findings.push({ rule: "missing-page", severity: "error", file: `website/docs/${id}.md`, message: `No docs/${id}.md mirror.` });
-  for (const id of mirror) if (!site.has(id) && !MIRROR_EXCEPTIONS.has(id)) findings.push({ rule: "missing-page", severity: "error", file: `docs/${id}.md`, message: `No website/docs/${id}.md page (not published on the site).` });
-
-  // 5. Every site page must be in the sidebar.
+  // 4. Every site page must be in the sidebar.
   const ids = sidebarIds(sidebars);
   for (const id of site) if (!ids.has(id)) findings.push({ rule: "sidebar", severity: "error", file: "website/sidebars.ts", message: `Page "${id}" is not registered in website/sidebars.ts.` });
 
@@ -166,7 +151,6 @@ function collect(base) {
     changes,
     addedLines,
     sitePages: listPages(join(ROOT, "website", "docs")),
-    mirrorPages: listPages(join(ROOT, "docs")),
     sidebars: readFileSync(join(ROOT, "website", "sidebars.ts"), "utf8"),
   };
 }

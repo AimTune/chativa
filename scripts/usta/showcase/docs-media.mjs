@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
  * Usta showcase → web docs. Puts each scenario's media on the doc pages where
- * its feature is explained, in both doc trees (website/docs/ and docs/).
+ * its feature is explained (website/docs/).
  *
  *   node scripts/usta/showcase/docs-media.mjs --write   # update the pages
  *   node scripts/usta/showcase/docs-media.mjs --check   # exit 1 if a page is stale (CI)
  *
  * A scenario opts in with `docs: [{ block, label }]`. Each block below names a
  * page and the heading it belongs under. The block is written between
- *   <!-- usta:media <block> -->  …  <!-- /usta:media -->
- * markers; everything between them is generated, so edit scenarios.mjs, not
+ *   {/* usta:media <block> *\/}  …  {/* /usta:media *\/}
+ * markers (MDX comments: Docusaurus compiles the pages as MDX, which rejects HTML comments).
+ * Everything between them is generated, so edit scenarios.mjs, not
  * the page. Images point at the `usta-showcase` branch's `latest/` folder, so
  * every release refreshes them without a docs commit.
  *
@@ -25,7 +26,7 @@ import { SCENARIOS } from "./scenarios.mjs";
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..");
 export const MEDIA_BASE = "https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest";
 
-/** Where each block lives. `page` is relative to website/docs/ and docs/. */
+/** Where each block lives. `page` is relative to website/docs/. */
 export const BLOCKS = {
   tour: {
     page: "intro",
@@ -63,6 +64,18 @@ export const BLOCKS = {
     heading: "## Tool-call cards",
     column: "Example",
   },
+  survey: {
+    page: "survey",
+    heading: "## Configuration",
+    before: true,
+    column: "Mode",
+  },
+  "multi-conversation": {
+    page: "multi-conversation",
+    heading: "## Enable",
+    before: true,
+    column: "Screen",
+  },
   "voice-mode": {
     page: "voice",
     heading: "## Voice mode",
@@ -75,14 +88,8 @@ export const BLOCKS = {
   },
 };
 
-/**
- * Marker style per tree: website/docs/ is compiled as MDX, which rejects HTML
- * comments, so it gets MDX comments; docs/ is GitHub markdown.
- */
-const MARKERS = {
-  mdx: { start: (key) => `{/* usta:media ${key} */}`, end: "{/* /usta:media */}" },
-  html: { start: (key) => `<!-- usta:media ${key} -->`, end: "<!-- /usta:media -->" },
-};
+const START = (key) => `{/* usta:media ${key} */}`;
+const END = "{/* /usta:media */}";
 
 function mediaFile(id) {
   const s = SCENARIOS.find((x) => x.id === id);
@@ -90,8 +97,7 @@ function mediaFile(id) {
 }
 
 /** The generated markdown for one block (same in both trees: absolute URLs, plain HTML images). */
-export function renderBlock(key, scenarios = SCENARIOS, style = "html") {
-  const { start: START, end: END } = MARKERS[style];
+export function renderBlock(key, scenarios = SCENARIOS) {
   const def = BLOCKS[key];
   const items = scenarios.flatMap((s) => (s.docs ?? []).filter((d) => d.block === key).map((d) => ({ s, d })));
   const lines = [START(key)];
@@ -111,8 +117,7 @@ export function renderBlock(key, scenarios = SCENARIOS, style = "html") {
 }
 
 /** Apply one block to a page's text. Returns the new text. */
-export function applyBlock(text, key, block, style = "html") {
-  const { start: START, end: END } = MARKERS[style];
+export function applyBlock(text, key, block) {
   const nl = text.includes("\r\n") ? "\r\n" : "\n";
   const body = block.split("\n").join(nl);
   const start = text.indexOf(START(key));
@@ -139,31 +144,25 @@ export function applyBlock(text, key, block, style = "html") {
   return lines.join(nl);
 }
 
-function pageFiles(page) {
-  return [
-    [join(ROOT, "website", "docs"), "mdx"],
-    [join(ROOT, "docs"), "html"],
-  ]
-    .map(([dir, style]) => ({ style, file: [`${page}.md`, `${page}.mdx`].map((f) => join(dir, f)).find(existsSync) }))
-    .filter((x) => x.file);
+function pageFile(page) {
+  const dir = join(ROOT, "website", "docs");
+  return [`${page}.md`, `${page}.mdx`].map((f) => join(dir, f)).find(existsSync);
 }
 
 if (process.argv[1]?.endsWith("docs-media.mjs")) {
   const write = process.argv.includes("--write");
   const stale = [];
   for (const key of Object.keys(BLOCKS)) {
-    const files = pageFiles(BLOCKS[key].page);
-    if (!files.length) {
+    const file = pageFile(BLOCKS[key].page);
+    if (!file) {
       console.error(`usta docs-media: no page for block "${key}" (${BLOCKS[key].page})`);
       process.exit(2);
     }
-    for (const { file, style } of files) {
-      const before = readFileSync(file, "utf8");
-      const after = applyBlock(before, key, renderBlock(key, SCENARIOS, style), style);
-      if (after !== before) {
-        stale.push(file.slice(ROOT.length + 1).replace(/\\/g, "/"));
-        if (write) writeFileSync(file, after);
-      }
+    const before = readFileSync(file, "utf8");
+    const after = applyBlock(before, key, renderBlock(key, SCENARIOS));
+    if (after !== before) {
+      stale.push(file.slice(ROOT.length + 1).replace(/\\/g, "/"));
+      if (write) writeFileSync(file, after);
     }
   }
   if (!stale.length) console.log("usta docs-media: OK");

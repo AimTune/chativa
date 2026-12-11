@@ -41,7 +41,7 @@ interface TabDef {
   id: TabId;
   label: string;
   icon: SVGTemplateResult;
-  /** Path under `docs/` that documents this tab. Renders as "Docs ↗". */
+  /** Docs-site route that documents this tab. Renders as "Docs ↗". */
   docPath: string;
   /**
    * Override patch that resets the theme fields *this tab* controls back
@@ -99,82 +99,82 @@ const TABS: TabDef[] = [
     id: "appearance",
     label: "Appearance",
     icon: svg`<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".4"/>`,
-    docPath: "theming.md",
+    docPath: "theming",
     reset: APPEARANCE_RESET,
   },
   {
     id: "connector",
     label: "Connector",
     icon: svg`<path d="M9 2v6m6-6v6"/><rect x="6" y="8" width="12" height="6" rx="1"/><path d="M12 14v8"/>`,
-    docPath: "connectors/overview.md",
+    docPath: "connectors/overview",
   },
   {
     id: "rules",
     label: "Rules",
     icon: svg`<path d="M4 6h10M4 12h7M4 18h10"/><path d="M17 9l3 3-3 3"/>`,
-    docPath: "connectors/dummy.md",
+    docPath: "connectors/dummy",
   },
   {
     id: "extensions",
     label: "Extensions",
     icon: svg`<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13v4a1 1 0 0 1-1 1h-4"/><path d="M13 19h4"/><path d="M15 17v4"/>`,
-    docPath: "extensions.md",
+    docPath: "extensions",
   },
   {
     id: "features",
     label: "Features",
     icon: svg`<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" opacity=".5"/>`,
-    docPath: "configuration.md",
+    docPath: "configuration",
     reset: FEATURES_RESET,
   },
   {
     id: "messages",
     label: "Messages",
     icon: svg`<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`,
-    docPath: "message-types/overview.md",
+    docPath: "message-types/overview",
   },
   {
     id: "genui",
     label: "GenUI",
     icon: svg`<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
-    docPath: "genui/overview.md",
+    docPath: "genui/overview",
   },
   {
     id: "typing",
     label: "Typing",
     icon: svg`<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>`,
-    docPath: "configuration.md",
+    docPath: "configuration",
   },
   {
     id: "survey",
     label: "Survey",
     icon: svg`<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`,
-    docPath: "survey.md",
+    docPath: "survey",
     reset: SURVEY_RESET,
   },
   {
     id: "actions",
     label: "Actions",
     icon: svg`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`,
-    docPath: "architecture.md",
+    docPath: "architecture",
   },
   {
     id: "config",
     label: "Config",
     icon: svg`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>`,
-    docPath: "configuration.md",
+    docPath: "configuration",
   },
   {
     id: "preview",
     label: "Preview",
     icon: svg`<rect x="2" y="4" width="14" height="11" rx="1.5"/><rect x="17" y="8" width="5" height="10" rx="1"/><path d="M6 19h6M9 15v4"/>`,
-    docPath: "sandbox.md",
+    docPath: "sandbox-guide",
     onReset: resetPreview,
     wideOnly: true,
   },
 ];
 
-const DOCS_BASE = "https://github.com/AimTune/chativa/blob/main/docs";
+const DOCS_BASE = "https://chativa.aimtune.dev";
 
 @customElement("sandbox-controls")
 export class SandboxControls extends LitElement {

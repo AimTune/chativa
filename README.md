@@ -53,50 +53,50 @@ Or set everything declaratively before the script tag:
 </script>
 ```
 
-Full guide → [docs/getting-started.md](docs/getting-started.md).
+Full guide → [chativa.aimtune.dev/getting-started](https://chativa.aimtune.dev/getting-started).
 
 ## What's in the box
 
 | Capability | Details |
 |---|---|
-| **Pluggable connectors** | [Dummy, WebSocket, SignalR, DirectLine, Mekik, Converger, SSE, HTTP](docs/connectors/overview.md) — or write your own. |
-| **Rich messages** | [text, image, card, buttons, quick-reply, carousel, file, video](docs/message-types/built-in.md) — register custom types. |
-| **Generative UI** | [Stream LitElement components inline](docs/genui/overview.md) — forms, charts, tables, your own widgets. |
-| **Extensions** | [Middleware lifecycle](docs/extensions.md) for analytics, transformers, and slash commands. |
-| **Themable** | [CSS variables + JSON config + fluent builder](docs/theming.md). Four window modes. |
-| **i18n** | 20 languages out of the box (incl. pt-BR, zh-CN/zh-TW, ar, he); [extend at runtime](docs/i18n.md). |
-| **End-of-conversation survey** | [Star rating + comment](docs/survey.md), connector-routed. |
-| **Message actions** | [Copy (incl. code blocks), regenerate, edit-and-resend](docs/message-actions.md) — shown when the connector and its server support them — plus custom actions. |
-| **Voice** | [Voice messages, speech-to-text dictation, read-aloud and a hands-free voice mode](docs/voice.md) with spoken, numbered choices, push-to-talk, barge-in and backend-callable voice tools (cards, forms, confirmations, hand-off) — shown when the connector supports them; swappable speech providers. |
-| **Multi-conversation** | [Agent-panel mode](docs/multi-conversation.md) for helpdesk scenarios. |
+| **Pluggable connectors** | [Dummy, WebSocket, SignalR, DirectLine, Mekik, Converger, SSE, HTTP](https://chativa.aimtune.dev/connectors/overview) — or write your own. |
+| **Rich messages** | [text, image, card, buttons, quick-reply, carousel, file, video](https://chativa.aimtune.dev/message-types/built-in) — register custom types. |
+| **Generative UI** | [Stream LitElement components inline](https://chativa.aimtune.dev/genui/overview) — forms, charts, tables, your own widgets. |
+| **Extensions** | [Middleware lifecycle](https://chativa.aimtune.dev/extensions) for analytics, transformers, and slash commands. |
+| **Themable** | [CSS variables + JSON config + fluent builder](https://chativa.aimtune.dev/theming). Four window modes. |
+| **i18n** | 20 languages out of the box (incl. pt-BR, zh-CN/zh-TW, ar, he); [extend at runtime](https://chativa.aimtune.dev/i18n). |
+| **End-of-conversation survey** | [Star rating + comment](https://chativa.aimtune.dev/survey), connector-routed. |
+| **Message actions** | [Copy (incl. code blocks), regenerate, edit-and-resend](https://chativa.aimtune.dev/message-actions) — shown when the connector and its server support them — plus custom actions. |
+| **Voice** | [Voice messages, speech-to-text dictation, read-aloud and a hands-free voice mode](https://chativa.aimtune.dev/voice) with spoken, numbered choices, push-to-talk, barge-in and backend-callable voice tools (cards, forms, confirmations, hand-off) — shown when the connector supports them; swappable speech providers. |
+| **Multi-conversation** | [Agent-panel mode](https://chativa.aimtune.dev/multi-conversation) for helpdesk scenarios. |
 
 ## Documentation
 
 | | |
 |---|---|
-| [Getting started](docs/getting-started.md) | 5-minute embed walkthrough |
-| [Vue 3](docs/vue.md) | `@chativa/vue` — typed components, plugin, composables, Nuxt/SSR |
-| [Angular](docs/angular.md) | `@chativa/angular` — standalone components, NgModule, `ChativaService` |
-| [Svelte & SvelteKit](docs/svelte.md) | `@chativa/svelte` components, stores and SSR-safe setup |
-| [Architecture](docs/architecture.md) | Hexagonal layers, dependency rules, request flow |
-| [Configuration](docs/configuration.md) | `ChativaSettings` and `ThemeConfig` reference |
-| [Theming](docs/theming.md) | Colors, layout, window modes, custom launchers |
-| [Connectors](docs/connectors/overview.md) | Capability matrix + per-connector pages |
-| [Message types](docs/message-types/overview.md) | Built-ins + custom renderers |
-| [Generative UI](docs/genui/overview.md) | Streaming protocol, built-in components, custom widgets |
-| [Recipes](docs/recipes.md) | Copy-paste React, Vue, WordPress and DirectLine token-endpoint setups |
-| [Extensions](docs/extensions.md) | Middleware lifecycle |
-| [EventBus](docs/events.md) | Every analytics event — payload and when it fires |
-| [Slash commands](docs/slash-commands.md) | Built-ins + registering your own |
-| [Survey](docs/survey.md) | End-of-conversation flow |
-| [Message actions](docs/message-actions.md) | Copy, regenerate, edit, custom actions |
-| [Voice](docs/voice.md) | Voice messages, dictation, read aloud, voice mode, voice tools, speech providers |
-| [Multi-conversation](docs/multi-conversation.md) | Agent-panel mode |
-| [i18n](docs/i18n.md) | Localisation |
-| [Sandbox](docs/sandbox.md) | The hosted playground |
-| [Chrome extension](docs/chrome-extension.md) | Theme-preview extension for any website |
-| [Vue 2 / Nuxt 2](docs/vue2.md) | `@chativa/vue2` wrapper for legacy Vue 2.7 apps (maintenance mode) |
-| [Testing & coverage](docs/testing.md) | Running tests, coverage thresholds, CI enforcement |
+| [Getting started](https://chativa.aimtune.dev/getting-started) | 5-minute embed walkthrough |
+| [Vue 3](https://chativa.aimtune.dev/vue) | `@chativa/vue` — typed components, plugin, composables, Nuxt/SSR |
+| [Angular](https://chativa.aimtune.dev/angular) | `@chativa/angular` — standalone components, NgModule, `ChativaService` |
+| [Svelte & SvelteKit](https://chativa.aimtune.dev/svelte) | `@chativa/svelte` components, stores and SSR-safe setup |
+| [Architecture](https://chativa.aimtune.dev/architecture) | Hexagonal layers, dependency rules, request flow |
+| [Configuration](https://chativa.aimtune.dev/configuration) | `ChativaSettings` and `ThemeConfig` reference |
+| [Theming](https://chativa.aimtune.dev/theming) | Colors, layout, window modes, custom launchers |
+| [Connectors](https://chativa.aimtune.dev/connectors/overview) | Capability matrix + per-connector pages |
+| [Message types](https://chativa.aimtune.dev/message-types/overview) | Built-ins + custom renderers |
+| [Generative UI](https://chativa.aimtune.dev/genui/overview) | Streaming protocol, built-in components, custom widgets |
+| [Recipes](https://chativa.aimtune.dev/recipes) | Copy-paste React, Vue, WordPress and DirectLine token-endpoint setups |
+| [Extensions](https://chativa.aimtune.dev/extensions) | Middleware lifecycle |
+| [EventBus](https://chativa.aimtune.dev/events) | Every analytics event — payload and when it fires |
+| [Slash commands](https://chativa.aimtune.dev/slash-commands) | Built-ins + registering your own |
+| [Survey](https://chativa.aimtune.dev/survey) | End-of-conversation flow |
+| [Message actions](https://chativa.aimtune.dev/message-actions) | Copy, regenerate, edit, custom actions |
+| [Voice](https://chativa.aimtune.dev/voice) | Voice messages, dictation, read aloud, voice mode, voice tools, speech providers |
+| [Multi-conversation](https://chativa.aimtune.dev/multi-conversation) | Agent-panel mode |
+| [i18n](https://chativa.aimtune.dev/i18n) | Localisation |
+| [Sandbox](https://chativa.aimtune.dev/sandbox-guide) | The hosted playground |
+| [Chrome extension](https://chativa.aimtune.dev/chrome-extension) | Theme-preview extension for any website |
+| [Vue 2 / Nuxt 2](https://chativa.aimtune.dev/vue2) | `@chativa/vue2` wrapper for legacy Vue 2.7 apps (maintenance mode) |
+| [Testing & coverage](https://chativa.aimtune.dev/testing) | Running tests, coverage thresholds, CI enforcement |
 | [JSON Schemas](schemas/README.md) | Editor-friendly contracts for every JSON-serialisable shape |
 
 ## Repository layout
@@ -125,7 +125,7 @@ apps/
   sandbox/               Live demo (https://chativa.aimtune.dev/sandbox/)
   chrome-extension/      Theme-preview Chrome extension
 
-docs/                    Documentation hub (you are here)
+website/                 Docs site (https://chativa.aimtune.dev), pages in website/docs/
 schemas/                 JSON Schemas for every JSON-serialisable contract
 ```
 
@@ -141,7 +141,7 @@ pnpm --filter @chativa/ui test:coverage   # coverage for the UI components only
 pnpm typecheck        # strict type-check across the workspace
 ```
 
-Coverage thresholds, reports and what CI enforces are described in [Testing & coverage](docs/testing.md).
+Coverage thresholds, reports and what CI enforces are described in [Testing & coverage](https://chativa.aimtune.dev/testing).
 
 The schema-drift test (`packages/core/src/domain/value-objects/__tests__/schema-drift.test.ts`) guards the contract between [`schemas/theme.schema.json`](schemas/theme.schema.json) and the `ThemeConfig` TypeScript type. Add a field to one without the other and CI fails. See [AGENTS.md → Schema sync](AGENTS.md#schema-sync-rule).
 

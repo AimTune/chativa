@@ -1028,6 +1028,18 @@ describe("VoiceModeScreen — reveals new content", () => {
     VoiceScreenRegistry.setComponentResolver(null);
   });
 
+  it("scrolls newly offered choices into view, once", async () => {
+    const scroll = vi.fn();
+    (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView = scroll;
+    const { el } = await render();
+    await set(el, () => voiceStore.getState().setChoices([{ label: "Yes" }, { label: "No" }], "Place it?"));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    await set(el, () => voiceStore.getState().setCaption("unrelated"));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    await set(el, () => voiceStore.getState().setChoices([]));
+    expect(scroll).toHaveBeenCalledTimes(1);
+  });
+
   it("does nothing when scrollIntoView is unavailable", async () => {
     const { el } = await render();
     await set(el, () => voiceStore.getState().setCard({ title: "Order" }));

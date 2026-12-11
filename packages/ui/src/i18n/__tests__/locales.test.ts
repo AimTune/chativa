@@ -112,8 +112,8 @@ describe("bundled locales — runtime resolution", () => {
 });
 
 describe("bundled locales — documentation", () => {
-  it("lists every bundled language in both docs trees", () => {
-    for (const doc of ["website/docs/i18n.md", "docs/i18n.md"]) {
+  it("lists every bundled language in the docs", () => {
+    for (const doc of ["website/docs/i18n.md"]) {
       const text = readRepoFile(doc);
       for (const lng of SUPPORTED_LOCALES) expect(text, `${doc} lists ${lng}`).toContain(`\`${lng}\``);
     }

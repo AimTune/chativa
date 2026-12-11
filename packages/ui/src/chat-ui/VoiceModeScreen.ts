@@ -641,15 +641,21 @@ export class VoiceModeScreen extends LitElement {
 
   private _shownCard: unknown = null;
   private _shownComponent: unknown = null;
+  private _shownChoices: unknown = null;
 
-  /** A card or component that just appeared may sit below the fold — bring it into view. */
+  /**
+   * A card, component or set of choices that just appeared may sit below the
+   * fold (choices under a card often do) — bring it into view.
+   */
   private _revealNewContent(): void {
-    const { card, component } = voiceStore.getState();
+    const { card, component, choices } = voiceStore.getState();
     let target: Element | null | undefined = null;
     if (component && component !== this._shownComponent) target = this.shadowRoot?.querySelector('[part="component"]');
     else if (card && card !== this._shownCard) target = this.shadowRoot?.querySelector('[part="card"]');
+    else if (choices.length > 0 && choices !== this._shownChoices) target = this.shadowRoot?.querySelector('[part="choices"]');
     this._shownCard = card;
     this._shownComponent = component;
+    this._shownChoices = choices;
     if (target && typeof (target as HTMLElement).scrollIntoView === "function") {
       const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
       (target as HTMLElement).scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });

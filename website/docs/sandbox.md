@@ -10,7 +10,6 @@ description: The interactive playground — every theme knob, connector, message
 The interactive playground for every Chativa feature. Hosted at **[chativa.aimtune.dev/sandbox](/sandbox/)**.
 
 ![Sandbox overview](/img/screenshots/sandbox/overview.png)
-> _Screenshot pending capture._
 
 ## What's inside
 

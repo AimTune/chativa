@@ -494,11 +494,11 @@ Types: `feat | fix | test | docs | refactor | chore | style`
 
 ## Documentation (CRITICAL)
 
-Any user-facing feature or behavior change MUST update the web docs in the **same PR**: `website/docs/` (the published Docusaurus site) and its `docs/` markdown mirror. Docs are part of the definition of done — a feature is not finished until it is documented where a reader would look. Register new pages in `website/sidebars.ts`, and use real API names taken from the source, never invented ones.
+Any user-facing feature or behavior change MUST update the web docs in the **same PR**: `website/docs/` (the published Docusaurus site, the only docs tree; the old `docs/` mirror was retired). Docs are part of the definition of done — a feature is not finished until it is documented where a reader would look. Register new pages in `website/sidebars.ts`, and use real API names taken from the source, never invented ones.
 
 ### Usta (docs drift agent)
 
-`.github/workflows/usta.yml` enforces the rule above. On every PR, `scripts/usta/docs-drift.mjs` reports user-facing changes the docs do not cover. These include new connectors without a page, public export, theme, event, connector-contract or schema changes with no doc edit, pages changed in only one doc tree, and pages missing from `website/sidebars.ts`. The report appears as a single sticky comment. A weekly run scans `main` and keeps one "Usta: docs drift report" issue up to date.
+`.github/workflows/usta.yml` enforces the rule above. On every PR, `scripts/usta/docs-drift.mjs` reports user-facing changes the docs do not cover. These include new connectors without a page, public export, theme, event, connector-contract or schema changes with no doc edit, files added under the retired `docs/` folder, and pages missing from `website/sidebars.ts`. The report appears as a single sticky comment. A weekly run scans `main` and keeps one "Usta: docs drift report" issue up to date.
 
 - Run it locally before pushing: `node scripts/usta/docs-drift.mjs` or the `/usta-docs` command.
 - Labels: `usta:fix` lets Claude Code write the missing docs (same-repo PRs only, commits marked `[usta]`), `usta:skip` turns Usta off for a PR, and `usta:strict` turns warnings into a failing check.
@@ -510,7 +510,7 @@ Any user-facing feature or behavior change MUST update the web docs in the **sam
 
 - **Only what changed is captured again.** Each scenario lists its own `paths`. A change under `GLOBAL_PATHS` (core, the widget shell, styles, the sandbox and so on) recaptures everything. Any other scenario keeps the previous release's media.
 - **Showcase a new feature** by adding a scenario with `id`, `title`, `tags`, `paths` and `run` in the same PR. Never rename an id. Scripted conversations can seed dummy `rules`, and streams use `DummyConnector.streamGenUI`.
-- **Web docs:** a scenario's `docs: [{ block, label }]` places its media on a doc page, inside generated `usta:media` blocks in both doc trees (`scripts/usta/showcase/docs-media.mjs`). After changing scenarios, run `node scripts/usta/showcase/docs-media.mjs --write`. CI checks it.
+- **Web docs:** a scenario's `docs: [{ block, label }]` places its media on a doc page, inside generated `usta:media` blocks in `website/docs/` (`scripts/usta/showcase/docs-media.mjs`). After changing scenarios, run `node scripts/usta/showcase/docs-media.mjs --write`. CI checks it.
 - **Run it locally:**
   1. `pnpm -F sandbox build && (cd apps/sandbox && npx vite preview --port 4173)`
   2. `npm i --no-save --prefix .usta-tools playwright@1.57.0 gifenc@1.0.3 pngjs@7.0.0 && npx --prefix .usta-tools playwright install chromium`
