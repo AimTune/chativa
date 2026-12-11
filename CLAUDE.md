@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Chativa is a Ports & Adapters (hexagonal) chat widget library — LitElement Web Components, Zustand state, TypeScript strict — built as a pnpm monorepo: `packages/` (core, ui, genui, connector-*, react, vue, vue2, svelte, angular, rn-webview), `apps/` (sandbox, chrome-extension), `examples/` (per-framework integration apps), `website/` (Docusaurus docs site), `docs/` (GitHub-flavored markdown mirror) and `schemas/` (JSON Schemas paired with domain types).
+Chativa is a Ports & Adapters (hexagonal) chat widget library — LitElement Web Components, Zustand state, TypeScript strict — built as a pnpm monorepo: `packages/` (core, ui, genui, connector-*, react, vue, vue2, svelte, angular, rn-webview), `apps/` (sandbox, chrome-extension), `examples/` (per-framework integration apps), `website/` (Docusaurus docs site; pages in `website/docs/`) and `schemas/` (JSON Schemas paired with domain types).
 
 [AGENTS.md](./AGENTS.md) is the authoritative guide for architecture rules, layer boundaries, schema sync, test patterns and the templates for connectors, extensions, message types and GenUI components — read it before structural changes. (Its "Monorepo Structure" list is out of date; the package list above and in README.md is current.) Product context is in [PRD.md](./PRD.md).
 
@@ -45,7 +45,7 @@ CI (`.github/workflows/ci.yml`) runs: i18n check → build → typecheck → tes
 
 ## Documentation
 
-- Any user-facing feature or behavior change MUST update the web docs in the **same PR**: `website/docs/` (the published site) and its `docs/` mirror. Docs are part of the definition of done — a feature is not finished until it is documented where a reader would look.
+- Any user-facing feature or behavior change MUST update the web docs in the **same PR**: `website/docs/` (the published site at https://chativa.aimtune.dev, the only docs tree — the old `docs/` mirror was retired). Docs are part of the definition of done — a feature is not finished until it is documented where a reader would look.
 - New pages must be registered in `website/sidebars.ts`.
 - Match the existing pages' language (English), tone and formatting; use real API names taken from the source, never invented ones.
 

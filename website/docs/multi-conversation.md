@@ -8,8 +8,13 @@ description: Agent-panel mode — one user juggling many conversations at once. 
 
 For agent-panel and helpdesk scenarios where one user juggles many conversations in parallel.
 
-![Multi-conversation list view](/img/screenshots/sandbox/multi-conversation.png)
-> _Screenshot pending capture from the [sandbox](./sandbox.md)._
+{/* usta:media multi-conversation */}
+| Screen | Preview |
+|---|---|
+| Conversation list | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/multi-conversation.desktop.png" width="300" alt="Multi-conversation: the conversation list" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
 
 ## Enable
 

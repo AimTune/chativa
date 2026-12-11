@@ -42,6 +42,8 @@ export const TAGS = {
   "tool-calls": "Tool calls",
   streaming: "Streaming",
   voice: "Voice",
+  survey: "Survey",
+  "multi-conversation": "Multi-conversation",
   "message-types": "Message types",
   basics: "Basics",
 };
@@ -530,6 +532,36 @@ export const SCENARIOS = [
     run: async ({ genui, wait }) => {
       await genui("date-picker");
       await wait(3000);
+    },
+  },
+
+  // ── Survey and multi-conversation ───────────────────────────────────────
+  {
+    id: "survey-screen",
+    title: "End-of-conversation survey (screen mode)",
+    tags: ["survey"],
+    docs: [{ block: "survey", label: "`screen` (default)" }],
+    paths: [`${UI}EndOfConversationSurvey.ts`],
+    run: async ({ send, click, wait }) => {
+      await send("Thanks, that's all!");
+      await wait(1500);
+      await click('chat-header button[aria-label="Close"]');
+      await wait(1200);
+    },
+  },
+  {
+    id: "multi-conversation",
+    title: "Multi-conversation: the conversation list",
+    tags: ["multi-conversation"],
+    docs: [{ block: "multi-conversation", label: "Conversation list" }],
+    paths: [`${UI}ConversationList.ts`, `${UI}AgentPanel.ts`],
+    run: async ({ page, wait }) => {
+      await page.evaluate(() => window.chativaSetTheme({ enableMultiConversation: true }));
+      await wait(1500);
+      const back = page.locator('chat-header button[aria-label="Back to conversations"]').first();
+      if (await back.isVisible().catch(() => false)) await back.click();
+      await page.locator("chat-iva conversation-list").first().waitFor({ state: "visible", timeout: 10000 });
+      await wait(1200);
     },
   },
 

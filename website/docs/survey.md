@@ -8,8 +8,13 @@ description: Built-in star-rating + comment flow on close — connector-routed v
 
 A built-in star-rating + comment flow that triggers when the user closes the widget (or when you explicitly request it). Submissions go through the connector via the optional `sendSurvey()` capability.
 
-![Survey screen mode](/img/screenshots/sandbox/survey-screen.png)
-> _Screenshot pending capture from the [sandbox](./sandbox.md)._
+{/* usta:media survey */}
+| Mode | Preview |
+|---|---|
+| `screen` (default) | <img src="https://raw.githubusercontent.com/AimTune/chativa/usta-showcase/latest/survey-screen.desktop.png" width="300" alt="End-of-conversation survey (screen mode)" /> |
+
+<sub>Captured automatically from the [sandbox](https://chativa.aimtune.dev/sandbox/) on every release.</sub>
+{/* /usta:media */}
 
 ## Configuration
 

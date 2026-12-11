@@ -3,8 +3,8 @@
 # Phase 1: docs drift. `scripts/usta/docs-drift.mjs` (deterministic, no LLM)
 # compares the change with main and reports user-facing changes the docs do
 # not cover: new connectors without pages, public API / theme / event / schema
-# changes with no doc edit, pages changed in only one of website/docs/ and
-# docs/, orphan pages and pages missing from website/sidebars.ts.
+# changes with no doc edit, files added under the retired docs/ folder and
+# pages missing from website/sidebars.ts.
 #
 #   pull_request   → a single sticky PR comment + job summary. Never fails the
 #                    build (warnings only) unless the PR has the `usta:strict` label.
@@ -108,7 +108,7 @@ jobs:
               "### 🧰 Usta: docs drift",
               "",
               `Usta found **${r.findings.length}** place(s) where the docs may lag behind the code (compared with \`${r.base}\`).`,
-              "Per CLAUDE.md, user-facing changes update `website/docs/` and its `docs/` mirror in the same PR.",
+              "Per CLAUDE.md, user-facing changes update `website/docs/` in the same PR.",
               "",
               "| | Rule | File | What is missing |",
               "|---|---|---|---|",
@@ -190,11 +190,11 @@ jobs:
             Bring the docs up to date for exactly these findings:
             - Read the diff (`git diff ${{ github.event.pull_request.base.sha }}...HEAD`) and the source
               to learn what actually changed. Use real API names from the source; never invent options.
-            - Follow CLAUDE.md → Documentation: update `website/docs/` and its `docs/` mirror together,
+            - Follow CLAUDE.md → Documentation: update `website/docs/` (the only docs tree),
               register new pages in `website/sidebars.ts`, match the tone and formatting of neighbouring pages.
-            - New connector: add `connectors/<name>.md` in both trees modelled on an existing connector page,
+            - New connector: add `website/docs/connectors/<name>.md` modelled on an existing connector page,
               and list it in `connectors/overview.md`.
-            - Only edit files under `website/docs/`, `docs/`, `website/sidebars.ts` and `README.md`.
+            - Only edit files under `website/docs/`, `website/sidebars.ts` and `README.md`.
               Never touch source, tests, schemas or workflows.
             - If a finding is not really user-facing (an internal refactor), leave it and say so in your summary.
 

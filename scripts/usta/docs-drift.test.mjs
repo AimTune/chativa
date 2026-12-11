@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { analyze, sidebarIds } from "./docs-drift.mjs";
 
 const SIDEBARS = `export default { docs: ["intro", "voice", { type: "doc", id: "connectors/dummy" }] };`;
-const base = { sitePages: ["intro", "voice", "connectors/dummy"], mirrorPages: ["voice", "connectors/dummy"], sidebars: SIDEBARS };
+const base = { sitePages: ["intro", "voice", "connectors/dummy"], sidebars: SIDEBARS };
 const rules = (r) => r.findings.map((f) => `${f.rule}:${f.file}`);
 
 test("clean diff has no findings", () => {
@@ -26,21 +26,23 @@ test("tests are never user-facing", () => {
   assert.deepEqual(r.findings, []);
 });
 
-test("change documented in both trees passes", () => {
+test("documented change passes", () => {
   const r = analyze({ ...base, changes: [
     { status: "M", path: "packages/core/src/application/EventBus.ts" },
     { status: "M", path: "website/docs/voice.md" },
-    { status: "M", path: "docs/voice.md" },
   ] });
   assert.deepEqual(r.findings, []);
 });
 
-test("page changed in one tree only is a mirror finding", () => {
-  const r = analyze({ ...base, changes: [{ status: "M", path: "website/docs/voice.md" }] });
-  assert.deepEqual(rules(r), ["mirror:website/docs/voice.md"]);
+test("a page added under the retired docs/ folder is an error and does not count as docs", () => {
+  const r = analyze({ ...base, changes: [
+    { status: "M", path: "packages/core/src/application/EventBus.ts" },
+    { status: "A", path: "docs/voice.md" },
+  ], addedLines: { "packages/core/src/application/EventBus.ts": "  voice_x: {};" } });
+  assert.deepEqual(rules(r).sort(), ["retired-tree:docs/voice.md", "undocumented:packages/core/src/application/EventBus.ts"]);
 });
 
-test("new connector needs pages in both trees", () => {
+test("new connector needs a page", () => {
   const r = analyze({ ...base, changes: [
     { status: "A", path: "packages/connector-agui/package.json" },
     { status: "A", path: "packages/connector-agui/src/AguiConnector.ts" },
@@ -51,9 +53,9 @@ test("new connector needs pages in both trees", () => {
   ]);
 });
 
-test("orphan pages and missing sidebar entries are errors; #95 exceptions are ignored", () => {
-  const r = analyze({ sitePages: ["intro", "voice", "new-page"], mirrorPages: ["voice", "old-page"], sidebars: SIDEBARS, changes: [] });
-  assert.deepEqual(rules(r).sort(), ["missing-page:docs/old-page.md", "missing-page:website/docs/new-page.md", "sidebar:website/sidebars.ts"]);
+test("pages missing from the sidebar are errors", () => {
+  const r = analyze({ sitePages: ["intro", "voice", "new-page"], sidebars: SIDEBARS, changes: [] });
+  assert.deepEqual(rules(r), ["sidebar:website/sidebars.ts"]);
 });
 
 test("sidebarIds reads string items and id fields", () => {

@@ -135,7 +135,7 @@ Two bits of plumbing go with a value import (both already done for existing conn
 - `vite.config.ts` → `external: [/^@chativa\/core/]` (a regex, so subpaths are externalised too — a plain `"@chativa/core"` string does **not** match `@chativa/core/frames`).
 - `vitest.config.ts` → alias `@chativa/core/frames` **before** `@chativa/core`, using the array form so order is preserved. Without this, tests silently run against core's prebuilt `dist` instead of its source.
 
-Only skip `parseChatFrame` when the backend's wire format isn't Chativa's JSON frames (e.g. DirectLine activities). Then map your own format onto the same handlers by hand — see `docs/connectors/custom.md`.
+Only skip `parseChatFrame` when the backend's wire format isn't Chativa's JSON frames (e.g. DirectLine activities). Then map your own format onto the same handlers by hand — see `website/docs/connectors/custom.md`.
 
 ## Step 3 — Tests
 
@@ -189,13 +189,19 @@ Mirror `$ARGUMENTS_ConnectorOptions` in `schemas/connectors/[name].schema.json` 
 
 ## Step 6 — Documentation (not optional)
 
-A connector nobody can find is unfinished. Docs live in **two parallel trees** and both must be updated in the same change — `docs/` is the in-repo copy, `website/docs/` is the published Docusaurus site. Read `docs/connectors/websocket.md` and its `website/` twin first; they are the shortest complete example.
+A connector nobody can find is unfinished. Docs live in `website/docs/`, the published Docusaurus site (the old `docs/` mirror was retired). Read `website/docs/connectors/websocket.md` first; it is the shortest complete example.
 
-### 6a. The page — `docs/connectors/[name].md`
+### 6a. The page — `website/docs/connectors/[name].md`
 
 Mirror the structure the other connector pages use:
 
 ```md
+---
+sidebar_position: <n>
+title: <Short name>
+description: <One line — shown in search results and cards.>
+---
+
 # $ARGUMENTS_Connector
 
 One-paragraph summary: what backend it adapts, and the one reason you'd pick it.
@@ -212,7 +218,7 @@ chatStore.getState().setConnector("[name]");
 
 ## Options
 
-Schema: [`schemas/connectors/[name].schema.json`](../../schemas/connectors/[name].schema.json).
+Schema: [`schemas/connectors/[name].schema.json`](https://github.com/AimTune/chativa/blob/main/schemas/connectors/[name].schema.json).
 
 | Field | Default | Description |
 |---|---|---|
@@ -237,32 +243,22 @@ Rules that matter:
 - **Every claim must be true of the code you just wrote.** Don't copy a "Limitations" list from a sibling — say what *this* connector doesn't implement. A stale capability claim is worse than no doc.
 - Examples must be real: option names as typed in the `Options` interface, JSON shaped as the connector actually parses it.
 
-### 6b. The website twin — `website/docs/connectors/[name].md`
+### 6b. Frontmatter and links
 
-Same body, with exactly two differences:
-
-1. **Frontmatter** on top (`sidebar_position` must be unique — bump the pages that come after it, and keep the numbers in step with the order in `website/sidebars.ts`):
-
-```md
----
-sidebar_position: <n>
-title: <Short name>
-description: <One line — shown in search results and cards.>
----
-```
-
-2. **Repo-relative links become GitHub URLs**, because the site isn't served from the repo: `](../../X)` → `](https://github.com/AimTune/chativa/blob/main/X)`. Sibling page links (`./frames.md`) stay relative.
+- `sidebar_position` must be unique — bump the pages that come after it, and keep the numbers in step with the order in `website/sidebars.ts`.
+- Repo files (schemas, source) are linked with GitHub URLs, because the site isn't served from the repo: `https://github.com/AimTune/chativa/blob/main/X`. Sibling page links (`./frames.md`) stay relative.
+- The page is compiled as MDX: no HTML comments (`{/* … */}` instead), and escape a bare `<` in prose as `&lt;`.
 
 ### 6c. Register the page everywhere it's indexed
 
 - `website/sidebars.ts` — add `"connectors/[name]"` to the Connectors category, in the same order as the `sidebar_position` values.
-- `docs/connectors/overview.md` **and** `website/docs/connectors/overview.md`:
+- `website/docs/connectors/overview.md`:
   - a row in the **Built-in connectors** table;
   - a **column** in the capability matrix. This is a column, not a row — every existing row needs a new cell, and the header separator (`|:-:|`) needs one more too. Tick **only** what the class actually implements; leave the rest blank.
 - Root `README.md` — **two** places: the connector list in the "Pluggable connectors" capability row, and the `packages/` tree under "Monorepo layout".
 - `schemas/README.md` — the schema row (Step 5).
 
-Grep before you declare this done — `grep -ril "[name]" README.md docs/ website/ schemas/` should hit every index above. It's the cheapest way to catch the one you forgot.
+Grep before you declare this done — `grep -ril "[name]" README.md website/ schemas/` should hit every index above. It's the cheapest way to catch the one you forgot.
 
 ## Step 7 — Verify
 

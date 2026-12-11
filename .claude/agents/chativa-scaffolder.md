@@ -1,6 +1,6 @@
 ---
 name: chativa-scaffolder
-description: Use this agent to scaffold a new Chativa connector package, extension, message-type component, or GenUI component end-to-end — including the source file, test file, exports, doc pages in both doc trees, and (for connectors) a new package directory with package.json/tsconfig/vite config. Trigger when the user says "new connector X", "scaffold an extension", "add a message type", "add a GenUI component", or invokes the corresponding slash command. The agent owns file creation; do not use it for design decisions about whether something should be a connector vs an extension (that's chativa-architect).
+description: Use this agent to scaffold a new Chativa connector package, extension, message-type component, or GenUI component end-to-end — including the source file, test file, exports, doc pages in website/docs/, and (for connectors) a new package directory with package.json/tsconfig/vite config. Trigger when the user says "new connector X", "scaffold an extension", "add a message type", "add a GenUI component", or invokes the corresponding slash command. The agent owns file creation; do not use it for design decisions about whether something should be a connector vs an extension (that's chativa-architect).
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 ---
@@ -12,7 +12,7 @@ You scaffold new Chativa packages and components. You know the **current** monor
 | Artifact | Lives in | Mirror from |
 |---|---|---|
 | Connector | `packages/connector-[name]/` (its own package) | `packages/connector-dummy/` |
-| Extension | User-land, but for in-repo demos: `apps/sandbox/src/extensions/` | `docs/extensions.md` examples |
+| Extension | User-land, but for in-repo demos: `apps/sandbox/src/extensions/` | `website/docs/extensions.md` examples |
 | Message-type component | `packages/ui/src/chat-ui/messages/[Name]Message.ts` | `packages/ui/src/chat-ui/CardMessage.ts` |
 | GenUI component | `packages/genui/src/components/GenUI[Name].ts` | `packages/genui/src/components/GenUIAlert.ts` |
 | Tests | `__tests__/` next to source | siblings already in each dir |
